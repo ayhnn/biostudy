@@ -297,6 +297,58 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
 #readerScreen .slide-table{font-size:12px;line-height:1.55}
 #readerScreen .slide-table th{font-weight:850}
 
+
+/* Center LAB labels and numbers consistently */
+.lab-number{width:52px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;text-align:center;flex:none}
+.lab-number span{font-size:10px;font-weight:850;letter-spacing:.45px}
+.lab-number strong{font-size:15px;font-weight:900}
+/* Original figures cropped from the supplied PDF */
+#readerScreen .slide-figure{margin:18px 0 4px;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--surface-2)}
+#readerScreen .slide-figure-art{width:100%;aspect-ratio:11/9;border-radius:11px;background-image:url("assets/lab-visual-atlas.webp");background-size:300% 300%;background-repeat:no-repeat;background-color:var(--surface);overflow:hidden}
+#readerScreen .slide-figure figcaption{margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted)}
+/* Comprehensive exam */
+.lab-exam-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px;padding:17px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.exam-entry-kicker{font-size:9px;letter-spacing:1.2px;font-weight:900;color:var(--green);margin-bottom:6px}
+.lab-exam-entry h2{font-size:16px;line-height:1.25;margin:0;color:var(--ink)}
+.lab-exam-entry p{font-size:11px;line-height:1.45;color:var(--muted);margin:5px 0 0}
+.lab-exam-open{flex:none;border:0;border-radius:13px;background:var(--green);color:#fff;padding:12px 13px;font-size:12px;font-weight:850}
+.lab-exam-open span{margin-left:5px}
+.exam-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.exam-overview>div{padding:13px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:center}
+.exam-overview strong{display:block;color:var(--green);font-size:20px;font-weight:900}
+.exam-overview span{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.exam-instructions{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 2px 16px}
+.exam-section{margin:18px 0 22px}
+.exam-section-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.exam-section-no{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--green-3);color:var(--green);font-size:12px;font-weight:900}
+.exam-section-head h2{font-size:17px;margin:0;color:var(--ink)}
+.exam-section-head p{font-size:10px;color:var(--muted);margin:3px 0 0}
+.exam-question{padding:16px;margin:10px 0;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow)}
+.exam-q-meta{display:flex;justify-content:space-between;gap:8px;font-size:9px;font-weight:850;letter-spacing:.8px;color:var(--muted);margin-bottom:9px}
+.exam-question h3{font-size:14px;line-height:1.55;margin:0 0 13px;color:var(--ink)}
+.exam-question textarea,.exam-question input[type="text"]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;line-height:1.5;outline:none}
+.exam-question textarea:focus,.exam-question input[type="text"]:focus{border-color:var(--green)}
+.exam-options{display:grid;gap:8px}
+.exam-options label{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);font-size:12px;line-height:1.45;color:var(--ink)}
+.exam-options input{margin:2px 0 0;accent-color:var(--green);flex:none}
+.exam-feedback{margin-top:11px;padding:11px 12px;border-radius:11px;font-size:12px;line-height:1.55}
+.exam-feedback strong,.exam-feedback span,.exam-feedback small{display:block}
+.exam-feedback strong{font-size:11px;margin-bottom:4px}
+.exam-feedback.correct{background:var(--green-3);color:var(--green)}
+.exam-feedback.incorrect{background:#f9e9e7;color:#994a41}
+body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
+.exam-feedback.written{background:var(--surface-2);color:var(--ink)}
+.exam-feedback small{margin-top:5px;opacity:.8}
+.exam-actions{display:flex;gap:9px;margin:18px 0 25px}
+.exam-actions button{min-height:47px;border-radius:13px;padding:12px 16px;font-size:13px;font-weight:850}
+.exam-submit{flex:1;border:1px solid var(--green);background:var(--green);color:#fff}
+.exam-submit:disabled{opacity:.55}
+.exam-reset{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.exam-result{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.exam-result-score{font-size:27px;line-height:1;color:var(--green);font-weight:950;white-space:nowrap}
+.exam-result p{font-size:11px;line-height:1.55;color:var(--muted);margin:5px 0 0}
+@media(max-width:390px){.lab-exam-entry{align-items:flex-start;flex-direction:column}.lab-exam-open{width:100%}}
+
 </style>
 </head>
 <body>
@@ -385,6 +437,10 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
       <div class="section-banner"><div><div class="mini-label">ECOLOGY & ENVIRONMENT</div><h1>Laboratory</h1><p>Choose a lab lesson to study</p></div><div class="banner-icon">🧪</div></div>
       <div class="lesson-head"><h2>Available lessons</h2><span>6 lessons</span></div>
       <div class="lab-list" id="labList"></div>
+      <div class="lab-exam-entry">
+        <div><div class="exam-entry-kicker">TEST YOUR KNOWLEDGE</div><h2>Comprehensive Lab Exam</h2><p>30 questions · 6 laboratories · 5 question types</p></div>
+        <button class="lab-exam-open" id="openLabExam" type="button">Start exam <span>→</span></button>
+      </div>
       <div class="helper-card"><strong>Source coverage:</strong> Each lesson is linked to its PDF page range. Lab 5 is not included because it is absent from the uploaded file.</div>
     </section>
     <section class="screen" id="readerScreen">
@@ -400,9 +456,21 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
       </div>
       <div id="reviewPanel" style="display:none"></div>
     </section>
+    <section class="screen" id="examScreen">
+      <div class="back-row"><button class="back-btn" id="backToExamLabs">← All Ecology Labs</button><span class="crumb">/ EXAM</span></div>
+      <div class="section-banner exam-banner"><div><div class="mini-label">ECOLOGY & ENVIRONMENT</div><h1>Comprehensive Lab Exam</h1><p>Review all six laboratory lessons</p></div><div class="banner-icon">📝</div></div>
+      <div class="exam-overview">
+        <div><strong>30</strong><span>Questions</span></div><div><strong>5</strong><span>Question types</span></div><div><strong>6</strong><span>Laboratories</span></div>
+      </div>
+      <p class="exam-instructions">Answer every question, then submit to check your objective score. Written answers include a model answer for self-checking.</p>
+      <form id="labExamForm" novalidate></form>
+      <div class="exam-actions"><button type="button" class="exam-submit" id="submitLabExam">Submit exam</button><button type="button" class="exam-reset" id="resetLabExam">Reset</button></div>
+      <div id="examResult" class="exam-result" role="status" aria-live="polite" hidden></div>
+    </section>
   </main>
 </div>
 <script src="lab-data.js"></script>
+<script src="lab-exam.js"></script>
 <script>
 const courses=[
  {id:1,name:"Principle of Bacteriology",tr:"Bakteriyoloji Prensipleri",icon:"🧫"},
@@ -412,7 +480,7 @@ const courses=[
  {id:5,name:"Phycology",tr:"Algoloji",icon:"🌿"},
  {id:6,name:"Ecology and Environment",tr:"Ekoloji ve Çevre",icon:"🌎"}
 ];
-const screens={home:document.getElementById("homeScreen"),course:document.getElementById("courseScreen"),section:document.getElementById("sectionScreen"),labList:document.getElementById("labListScreen"),reader:document.getElementById("readerScreen")};
+const screens={home:document.getElementById("homeScreen"),course:document.getElementById("courseScreen"),section:document.getElementById("sectionScreen"),labList:document.getElementById("labListScreen"),reader:document.getElementById("readerScreen"),exam:document.getElementById("examScreen")};
 let currentCourse=null,currentSection=null,currentLab=null,currentCardIndex=0;
 const grid=document.getElementById("courseGrid");
 function showScreen(name){
@@ -462,7 +530,7 @@ function renderLabList(){
  const list=document.getElementById("labList"); list.innerHTML="";
  (window.LAB_LIBRARY||[]).forEach(lab=>{
   const b=document.createElement("button"); b.className="lab-item";
-  b.innerHTML='<span class="lab-number">LAB '+lab.id+'</span><span class="lab-meta"><strong>'+lab.shortTitle+'</strong><small>PDF pages '+lab.pages+' · '+lab.slides.length+' slides</small></span><span class="lab-arrow">›</span>';
+  b.innerHTML='<span class="lab-number"><span>LAB</span><strong>'+escapeHtml(lab.id)+'</strong></span><span class="lab-meta"><strong>'+escapeHtml(lab.shortTitle)+'</strong><small>PDF pages '+escapeHtml(lab.pages)+' · '+lab.slides.length+' slides</small></span><span class="lab-arrow">›</span>';
   b.addEventListener("click",()=>openLab(lab.id)); list.appendChild(b);
  });
 }
@@ -513,6 +581,18 @@ function isRepeatedTitleLine(line,title){
  const a=normalizedText(line),b=normalizedText(title);
  return a.length>=4 && b.includes(a);
 }
+const PDF_FIGURES={
+ 16:{cell:0,caption:"Specific conductance categories — source PDF page 16"},
+ 35:{cell:1,caption:"Methods for determining soil moisture — source PDF page 35"},
+ 38:{cell:2,caption:"Soil moisture percentage formula — source PDF page 38"},
+ 51:{cell:3,caption:"Photographs shown in the soil-pollution introduction — source PDF page 51"},
+ 52:{cell:4,caption:"Soil contamination site photograph — source PDF page 52"},
+ 53:{cell:5,caption:"Plant-life effects illustration — source PDF page 53"},
+ 54:{cell:6,caption:"Animal-life and biomagnification illustration — source PDF page 54"},
+ 55:{cell:7,caption:"Ecological effects illustration — source PDF page 55"},
+ 56:{cell:8,caption:"Mitigation and bioremediation illustration — source PDF page 56"}
+};
+const FIGURE_POSITIONS=["0% 0%","50% 0%","100% 0%","0% 50%","50% 50%","100% 50%","0% 100%","50% 100%","100% 100%"];
 function renderStudyCard(){
  if(!currentLab)return;
  const stack=document.getElementById("slideStack"),index=document.getElementById("slideIndex");
@@ -540,8 +620,13 @@ function renderStudyCard(){
   }).join("");
   let table="";
   if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  const visual=PDF_FIGURES[page];
+  let figure="";
+  if(visual){
+   figure='<figure class="slide-figure"><div class="slide-figure-art" role="img" aria-label="'+escapeHtml(visual.caption)+'" style="background-position:'+FIGURE_POSITIONS[visual.cell]+'"></div><figcaption>'+escapeHtml(visual.caption)+'</figcaption></figure>';
+  }
   let translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
-  article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+translation+'</div>';
+  article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+figure+translation+'</div>';
   stack.appendChild(article);
   const jump=document.createElement("button");jump.type="button";jump.textContent=String(i+1);jump.setAttribute("aria-label","Go to slide "+(i+1));
   jump.addEventListener("click",()=>article.scrollIntoView({behavior:"smooth",block:"start"}));index.appendChild(jump);
@@ -558,6 +643,85 @@ function renderStudyCard(){
  window.addEventListener("scroll",window.lessonScrollHandler,{passive:true});
  window.lessonScrollHandler();
 }
+function renderLabExam(){
+ const form=document.getElementById("labExamForm");
+ form.innerHTML="";
+ (window.LAB_EXAM||[]).forEach((section,sectionIndex)=>{
+  const group=document.createElement("section");group.className="exam-section";
+  group.innerHTML='<header class="exam-section-head"><span class="exam-section-no">'+String(sectionIndex+1).padStart(2,"0")+'</span><div><h2>'+escapeHtml(section.section)+'</h2><p>6 questions</p></div></header>';
+  section.items.forEach((item,itemIndex)=>{
+   const card=document.createElement("article");card.className="exam-question";card.dataset.qid=item.id;
+   let control="";
+   if(section.section==="Enumerate"||section.section==="Difference"){
+    control='<textarea name="'+item.id+'" rows="3" placeholder="Write your answer here..."></textarea>';
+   }else if(section.section==="Fill in the Blank"){
+    control='<input type="text" name="'+item.id+'" autocomplete="off" placeholder="Your answer...">';
+   }else if(section.section==="True / False"){
+    control='<div class="exam-options"><label><input type="radio" name="'+item.id+'" value="true"><span>True</span></label><label><input type="radio" name="'+item.id+'" value="false"><span>False</span></label></div>';
+   }else{
+    control='<div class="exam-options">'+item.options.map((opt,j)=>'<label><input type="radio" name="'+item.id+'" value="'+j+'"><span>'+String.fromCharCode(65+j)+'. '+escapeHtml(opt)+'</span></label>').join("")+'</div>';
+   }
+   card.innerHTML='<div class="exam-q-meta"><span>'+escapeHtml(item.lab)+'</span><span>QUESTION '+(itemIndex+1)+'</span></div><h3>'+escapeHtml(item.q)+'</h3>'+control+'<div class="exam-feedback" hidden></div>';
+   group.appendChild(card);
+  });
+  form.appendChild(group);
+ });
+}
+function normalizeExamAnswer(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"");}
+function submitLabExam(){
+ const form=document.getElementById("labExamForm");
+ let score=0,objective=0,answered=0,total=0;
+ (window.LAB_EXAM||[]).forEach(section=>{
+  section.items.forEach(item=>{
+   total++;
+   const card=form.querySelector('[data-qid="'+item.id+'"]');
+   const feedback=card.querySelector(".exam-feedback");
+   let isObjective=false,correct=false,correctText="";
+   if(section.section==="Fill in the Blank"){
+    isObjective=true;objective++;
+    const value=normalizeExamAnswer(card.querySelector("input").value);
+    const accepted=(item.answers||[]).map(normalizeExamAnswer);
+    correct=!!value&&accepted.includes(value);
+    correctText=item.answers[0];
+    if(value)answered++;
+   }else if(section.section==="True / False"){
+    isObjective=true;objective++;
+    const selected=card.querySelector('input[type="radio"]:checked');
+    correct=!!selected&&selected.value===String(item.answer);
+    correctText=item.answer?"True":"False";
+    if(selected)answered++;
+   }else if(section.section==="Multiple Choice"){
+    isObjective=true;objective++;
+    const selected=card.querySelector('input[type="radio"]:checked');
+    correct=!!selected&&Number(selected.value)===item.answer;
+    correctText=String.fromCharCode(65+item.answer)+". "+item.options[item.answer];
+    if(selected)answered++;
+   }else{
+    const response=card.querySelector("textarea").value.trim();
+    if(response)answered++;
+   }
+   if(isObjective&&correct)score++;
+   feedback.hidden=false;
+   feedback.className="exam-feedback "+(isObjective?(correct?"correct":"incorrect"):"written");
+   if(isObjective){
+    feedback.innerHTML='<strong>'+(correct?"Correct":"Check the answer")+'</strong><span>Answer: '+escapeHtml(correctText)+'</span>'+(item.why?'<small>'+escapeHtml(item.why)+'</small>':"");
+   }else{
+    feedback.innerHTML='<strong>Model answer · self-check</strong><span>'+escapeHtml(item.answer)+'</span>';
+   }
+  });
+ });
+ const result=document.getElementById("examResult");
+ result.hidden=false;
+ result.innerHTML='<div class="exam-result-score">'+score+' / '+objective+'</div><div><strong>Objective score</strong><p>'+answered+' of '+total+' questions have a response. Enumerate and Difference questions are not auto-graded; compare them with the model answers below each question.</p></div>';
+ result.scrollIntoView({behavior:"smooth",block:"center"});
+ document.getElementById("submitLabExam").disabled=true;
+}
+function resetLabExam(){
+ renderLabExam();
+ const result=document.getElementById("examResult");result.hidden=true;result.innerHTML="";
+ document.getElementById("submitLabExam").disabled=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 function renderReview(){
  const panel=document.getElementById("reviewPanel"); panel.innerHTML="";
  (currentLab.review||[]).forEach((item,i)=>{
@@ -572,6 +736,10 @@ document.getElementById("studyModeBtn").addEventListener("click",()=>{document.g
 document.getElementById("reviewModeBtn").addEventListener("click",()=>{document.getElementById("reviewModeBtn").classList.add("active");document.getElementById("studyModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="none";document.getElementById("reviewPanel").style.display="block";renderReview();});
 document.getElementById("backToSection").addEventListener("click",()=>showScreen("course"));
 document.getElementById("backToLabs").addEventListener("click",()=>showScreen("labList"));
+document.getElementById("openLabExam").addEventListener("click",()=>{renderLabExam();document.getElementById("submitLabExam").disabled=false;document.getElementById("examResult").hidden=true;showScreen("exam")});
+document.getElementById("backToExamLabs").addEventListener("click",()=>showScreen("labList"));
+document.getElementById("submitLabExam").addEventListener("click",submitLabExam);
+document.getElementById("resetLabExam").addEventListener("click",resetLabExam);
 document.getElementById("brandHome").addEventListener("click",function(){showScreen("home")});
 document.getElementById("backHome").addEventListener("click",function(){showScreen("home")});
 document.getElementById("backCourse").addEventListener("click",function(){showScreen("course")});
