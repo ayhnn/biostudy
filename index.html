@@ -478,7 +478,7 @@ function renderStudyCard(){
   let table="";
   if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
   let translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
-  article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+focus+terms+sourceNote+translation+'</div>';
+  article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+translation+'</div>';
   stack.appendChild(article);
   const jump=document.createElement("button");jump.type="button";jump.textContent=String(i+1);jump.setAttribute("aria-label","Go to slide "+(i+1));
   jump.addEventListener("click",()=>article.scrollIntoView({behavior:"smooth",block:"start"}));index.appendChild(jump);
