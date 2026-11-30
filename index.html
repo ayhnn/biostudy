@@ -222,6 +222,51 @@ body.dark .search:focus{border-color:#55b982}
  #readerScreen .flip-face h2{font-size:21px}
 }
 
+
+/* Full lesson reading layout */
+#readerScreen .slide-index{display:flex;gap:7px;overflow-x:auto;padding:4px 1px 12px;margin:4px 0 10px;scrollbar-width:thin;position:sticky;top:0;z-index:6;background:var(--bg)}
+#readerScreen .slide-index button{flex:none;min-width:37px;height:35px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:850}
+#readerScreen .slide-index button.current{background:var(--green);border-color:var(--green);color:#fff}
+#readerScreen .slide-stack{display:grid;gap:17px}
+#readerScreen .lesson-slide{scroll-margin-top:65px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+#readerScreen .slide-head{display:flex;align-items:flex-start;gap:12px;padding:19px 18px 15px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--surface),var(--surface-2))}
+#readerScreen .slide-no{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--green-3);color:var(--green);font-size:12px;font-weight:900}
+#readerScreen .slide-heading{flex:1;min-width:0}
+#readerScreen .slide-page{font-size:9px;font-weight:850;letter-spacing:.9px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+#readerScreen .slide-heading h2{font-size:clamp(18px,4.8vw,23px);line-height:1.23;letter-spacing:-.45px;margin:0;color:var(--ink)}
+#readerScreen .slide-body{padding:17px 18px 19px}
+#readerScreen .slide-source{display:grid;gap:10px}
+#readerScreen .slide-point{font-size:14px;line-height:1.72;color:var(--ink);overflow-wrap:anywhere}
+#readerScreen .slide-point.bullet{position:relative;padding-left:18px}
+#readerScreen .slide-point.bullet:before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--green)}
+#readerScreen .slide-point.numbered{padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+#readerScreen .slide-point strong{font-weight:850;color:var(--green)}
+#readerScreen .slide-point mark{background:#f8e8a9;color:#634b0d;border-radius:4px;padding:0 3px;font-weight:800}
+body.dark #readerScreen .slide-point mark{background:#59491d;color:#ffe6a0}
+#readerScreen .slide-table-wrap{overflow-x:auto;margin-top:15px;border:1px solid var(--line);border-radius:13px}
+#readerScreen .slide-table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5}
+#readerScreen .slide-table th,#readerScreen .slide-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:95px}
+#readerScreen .slide-table th{background:var(--green-3);color:var(--green);font-weight:850}
+#readerScreen .slide-table tr:last-child td{border-bottom:0}
+#readerScreen .slide-highlight{display:flex;gap:10px;margin-top:16px;padding:13px 14px;border-radius:14px;border:1px solid #d7bd68;background:#fff8df;color:#674f12;font-size:13px;line-height:1.65}
+#readerScreen .slide-highlight b{display:block;font-size:10px;letter-spacing:.9px;margin-bottom:4px}
+body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728;color:#f3df9b}
+#readerScreen .slide-terms{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+#readerScreen .slide-term{padding:8px 10px;border-radius:10px;background:var(--green-3);color:var(--green);font-size:11px;line-height:1.45}
+#readerScreen .slide-term b{display:block;font-weight:900;margin-bottom:2px}
+#readerScreen .slide-source-note{margin-top:13px;padding:12px 13px;border-radius:12px;background:var(--surface-2);color:var(--muted);font-size:12px;line-height:1.6}
+#readerScreen .slide-translation{margin-top:13px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--surface-2)}
+#readerScreen .slide-translation summary{cursor:pointer;list-style:none;padding:14px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--green);font-size:12px;font-weight:900}
+#readerScreen .slide-translation summary::-webkit-details-marker{display:none}
+#readerScreen .slide-translation summary:after{content:"＋";font-size:17px;line-height:1}
+#readerScreen .slide-translation[open] summary:after{content:"−"}
+#readerScreen .slide-translation-content{padding:0 15px 16px;border-top:1px solid var(--line)}
+#readerScreen .slide-translation-content h3{font-size:10px;letter-spacing:1px;color:var(--green);margin:14px 0 8px}
+#readerScreen .slide-translation-content p{font-size:13px;line-height:1.75;margin:0 0 10px;white-space:pre-line;color:var(--ink)}
+#readerScreen .slide-translation-content p:last-child{margin-bottom:0}
+#readerScreen .back-to-top{display:block;margin:20px auto 4px;padding:11px 16px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--green);font-size:12px;font-weight:850}
+@media(min-width:680px){#readerScreen .slide-body{padding:22px 24px 24px}#readerScreen .slide-head{padding:22px 24px}#readerScreen .slide-point{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -317,15 +362,11 @@ body.dark .search:focus{border-color:#55b982}
       <div class="section-banner"><div><div class="mini-label" id="readerKicker">ECOLOGY & ENVIRONMENT · LAB 02</div><h1 id="readerTitle">Lesson title</h1><p id="readerPages">PDF pages</p></div><div class="banner-icon" id="readerIcon">💧</div></div>
       <div class="study-tools"><button class="study-tool active" id="studyModeBtn">Study cards</button><button class="study-tool" id="reviewModeBtn">Quick review</button></div>
       <div id="studyPanel">
-        <div class="deck-progress"><span id="cardCounter">Card 1 of 7</span><span id="cardPage">PDF page 1</span></div>
+        <div class="deck-progress"><span id="cardCounter">7 slides</span><span id="cardPage">Full lesson · Scroll to read</span></div>
         <div class="deck-track"><span id="deckBar"></span></div>
-        <button class="flip-card" id="flipCard" aria-label="Flip flashcard">
-          <div class="flip-inner">
-            <div class="flip-face flip-front"><div class="face-label">ENGLISH · SOURCE CONTENT</div><h2 id="frontTitle"></h2><div class="source-lines" id="frontText"></div><div id="frontTable"></div><div class="flip-hint">Tap to flip · Turkish explanation on the back ↻</div></div>
-            <div class="flip-face flip-back"><div class="face-label">TÜRKÇE · ÇEVİRİ VE AÇIKLAMA</div><h2 id="backTitle"></h2><div class="translation-text" id="backTranslation"></div><div class="explain-text" id="backExplanation"></div><div id="backTerms"></div><div id="backNote"></div><div class="flip-hint">Tap to return to English ↻</div></div>
-          </div>
-        </button>
-        <div class="card-controls"><button class="prev-card" id="prevCard">← Previous</button><button class="next-card" id="nextCard">Next →</button></div>
+        <nav class="slide-index" id="slideIndex" aria-label="Jump to a slide"></nav>
+        <div class="slide-stack" id="slideStack"></div>
+        <button class="back-to-top" id="backToTop" type="button">↑ Back to top</button>
       </div>
       <div id="reviewPanel" style="display:none"></div>
     </section>
@@ -408,29 +449,52 @@ function openLab(id){
  renderStudyCard(); showScreen("reader");
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function highlightText(value){
+ let html=escapeHtml(value);
+ const terms=["Dissolved Oxygen","DO","Electrical Conductivity","EC","Total Dissolved Solids","TDS","pH","Soil Moisture","Air Pollution","Soil Pollution","Photosynthesis","Respiration","Temperature","Salinity","Turbulence","Phytoplankton","Nitrogen","Phosphorus","Bacteria","Particulate Matter","PM10","PM2.5","Primary pollutants","Secondary pollutants","O₂","mg/L","mg O₂/L","°C","105°C","24 hours","24 h"];
+ terms.sort((a,b)=>b.length-a.length).forEach(term=>{
+  const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  html=html.replace(new RegExp("("+escaped+")","gi"),"<strong>$1</strong>");
+ });
+ html=html.replace(/(\\b\\d+(?:[.,]\\d+)?\\s?(?:mg\\s?O₂\\/L|mg\\/L|°C|%|hours?|h)\\b)/gi,"<mark>$1</mark>");
+ return html;
+}
 function renderStudyCard(){
- const slide=currentLab.slides[currentCardIndex]; if(!slide)return;
- document.getElementById("cardCounter").textContent="Card "+(currentCardIndex+1)+" of "+currentLab.slides.length;
- document.getElementById("cardPage").textContent="PDF page "+slide.page;
- document.getElementById("deckBar").style.width=((currentCardIndex+1)/currentLab.slides.length*100)+"%";
- document.getElementById("frontTitle").textContent=slide.title;
- document.getElementById("frontText").innerHTML=(slide.source||[]).map(function(line){
-  const value=String(line??"");
-  const cls=/^\\s*\\d+[.)]/.test(value)?"numbered":/^\\s*[•–-]/.test(value)?"bullet":"";
-  return '<p class="source-block '+cls+'">'+escapeHtml(value).replace(/\\n/g,"<br>")+'</p>';
- }).join("");
- document.getElementById("frontTable").innerHTML=slide.table?'<div class="table-scroll"><table class="study-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':"";
- document.getElementById("backTitle").textContent=slide.title;
- document.getElementById("backTranslation").textContent=slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.";
- document.getElementById("backExplanation").textContent=slide.explanation||"";
- document.getElementById("backTerms").innerHTML=(slide.terms||[]).length?'<div class="term-list">'+slide.terms.map(t=>'<span class="term-chip"><b>'+escapeHtml(t[0])+'</b>'+escapeHtml(t[1])+'</span>').join("")+'</div>':"";
- let notes="";
- if(slide.important)notes+='<div class="important-note"><b>EXAM FOCUS</b><br>'+escapeHtml(slide.important)+'</div>';
- if(slide.sourceNote)notes+='<div class="source-note"><b>Source note</b><br>'+escapeHtml(slide.sourceNote)+'</div>';
- document.getElementById("backNote").innerHTML=notes;
- document.getElementById("flipCard").classList.remove("flipped");
- document.getElementById("prevCard").disabled=currentCardIndex===0;
- document.getElementById("nextCard").textContent=currentCardIndex===currentLab.slides.length-1?"Finish ✓":"Next →";
+ if(!currentLab)return;
+ const stack=document.getElementById("slideStack"),index=document.getElementById("slideIndex");
+ stack.innerHTML="";index.innerHTML="";
+ const slides=currentLab.slides||[];
+ document.getElementById("cardCounter").textContent=slides.length+" slides";
+ document.getElementById("cardPage").textContent="Full lesson · Scroll to read";
+ slides.forEach((slide,i)=>{
+  const article=document.createElement("article");article.className="lesson-slide";article.id="lesson-slide-"+i;
+  const points=(slide.source||[]).map(line=>{
+   const value=String(line??"");
+   const cls=/^\s*\d+[.)]/.test(value)?"numbered":/^\s*[•–-]/.test(value)?"bullet":"";
+   return '<div class="slide-point '+cls+'">'+highlightText(value)+'</div>';
+  }).join("");
+  let table="";
+  if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+highlightText(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  let focus=slide.important?'<div class="slide-highlight"><div><b>✦ EXAM FOCUS</b>'+highlightText(slide.important)+'</div></div>':"";
+  let terms=(slide.terms||[]).length?'<div class="slide-terms">'+slide.terms.map(t=>'<span class="slide-term"><b>'+escapeHtml(t[0])+'</b>'+escapeHtml(t[1])+'</span>').join("")+'</div>':"";
+  let sourceNote=slide.sourceNote?'<div class="slide-source-note"><b>Source note:</b> '+escapeHtml(slide.sourceNote)+'</div>':"";
+  let translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
+  article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+focus+terms+sourceNote+translation+'</div>';
+  stack.appendChild(article);
+  const jump=document.createElement("button");jump.type="button";jump.textContent=String(i+1);jump.setAttribute("aria-label","Go to slide "+(i+1));
+  jump.addEventListener("click",()=>article.scrollIntoView({behavior:"smooth",block:"start"}));index.appendChild(jump);
+ });
+ const bar=document.getElementById("deckBar");
+ if(window.lessonScrollHandler)window.removeEventListener("scroll",window.lessonScrollHandler);
+ window.lessonScrollHandler=()=>{
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  bar.style.width=(max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):100)+"%";
+  let active=0;
+  slides.forEach((slide,i)=>{const el=document.getElementById("lesson-slide-"+i);if(el&&el.getBoundingClientRect().top<window.innerHeight*.48)active=i;});
+  [...index.children].forEach((b,i)=>b.classList.toggle("current",i===active));
+ };
+ window.addEventListener("scroll",window.lessonScrollHandler,{passive:true});
+ window.lessonScrollHandler();
 }
 function renderReview(){
  const panel=document.getElementById("reviewPanel"); panel.innerHTML="";
@@ -441,29 +505,7 @@ function renderReview(){
   panel.appendChild(box);
  });
 }
-let touchStartX=0,touchStartY=0,swipeHandled=false;
-const flipCardEl=document.getElementById("flipCard");
-flipCardEl.addEventListener("touchstart",e=>{const t=e.changedTouches[0];touchStartX=t.clientX;touchStartY=t.clientY;swipeHandled=false;},{passive:true});
-flipCardEl.addEventListener("touchend",e=>{
- const t=e.changedTouches[0],dx=t.clientX-touchStartX,dy=t.clientY-touchStartY;
- if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25){
-  swipeHandled=true;
-  if(dx<0)moveCard(1);else moveCard(-1);
- }
-},{passive:true});
-flipCardEl.addEventListener("click",()=>{if(swipeHandled){swipeHandled=false;return;}flipCardEl.classList.toggle("flipped");});
-function moveCard(direction){
- const next=currentCardIndex+direction;
- if(next<0){return;}
- if(next>=currentLab.slides.length){
-  document.getElementById("studyModeBtn").classList.remove("active");document.getElementById("reviewModeBtn").classList.add("active");
-  document.getElementById("studyPanel").style.display="none";document.getElementById("reviewPanel").style.display="block";renderReview();return;
- }
- currentCardIndex=next;renderStudyCard();
- flipCardEl.classList.remove("enter-next","enter-prev");void flipCardEl.offsetWidth;flipCardEl.classList.add(direction>0?"enter-next":"enter-prev");
-}
-document.getElementById("prevCard").addEventListener("click",()=>moveCard(-1));
-document.getElementById("nextCard").addEventListener("click",()=>moveCard(1));
+document.getElementById("backToTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 document.getElementById("studyModeBtn").addEventListener("click",()=>{document.getElementById("studyModeBtn").classList.add("active");document.getElementById("reviewModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="block";document.getElementById("reviewPanel").style.display="none";});
 document.getElementById("reviewModeBtn").addEventListener("click",()=>{document.getElementById("reviewModeBtn").classList.add("active");document.getElementById("studyModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="none";document.getElementById("reviewPanel").style.display="block";renderReview();});
 document.getElementById("backToSection").addEventListener("click",()=>showScreen("course"));
