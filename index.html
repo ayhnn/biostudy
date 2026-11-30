@@ -306,6 +306,27 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
 #readerScreen .slide-figure{margin:18px 0 4px;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--surface-2)}
 #readerScreen .slide-figure-art{width:100%;aspect-ratio:11/9;border-radius:11px;background-image:url("assets/lab-visual-atlas.webp");background-size:300% 300%;background-repeat:no-repeat;background-color:var(--surface);overflow:hidden}
 #readerScreen .slide-figure figcaption{margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted)}
+/* Important slide collection */
+.important-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 17px;padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.important-entry h2{font-size:15px;line-height:1.25;margin:0;color:var(--ink)}
+.important-entry p{font-size:11px;line-height:1.45;color:var(--muted);margin:5px 0 0}
+.important-open{flex:none;border:1px solid var(--line);border-radius:13px;background:var(--green-3);color:var(--green);padding:11px 13px;font-size:12px;font-weight:850}
+.important-open span{display:inline-grid;place-items:center;min-width:19px;height:19px;margin:0 3px;border-radius:9px;background:var(--green);color:#fff;font-size:10px}
+.save-slide-btn{flex:none;align-self:center;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);padding:9px 10px;font-size:10px;font-weight:850;white-space:nowrap}
+.save-slide-btn.saved{border-color:var(--green);background:var(--green-3);color:var(--green)}
+.important-empty{margin:15px 0;padding:30px 22px;border:1px dashed var(--line);border-radius:20px;background:var(--surface);text-align:center}
+.important-empty[hidden]{display:none}
+.important-empty-icon{font-size:34px;color:var(--green);margin-bottom:8px}
+.important-empty h2{font-size:17px;margin:0 0 7px;color:var(--ink)}
+.important-empty p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+#importantScreen .slide-head{gap:10px}
+#importantScreen .slide-page{letter-spacing:.65px}
+@media(max-width:430px){
+ .important-entry{align-items:flex-start}
+ .important-open{padding:10px 11px}
+ .save-slide-btn{padding:8px 9px;font-size:10px}
+}
+
 /* Comprehensive exam */
 .lab-exam-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px;padding:17px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
 .exam-entry-kicker{font-size:9px;letter-spacing:1.2px;font-weight:900;color:var(--green);margin-bottom:6px}
@@ -436,6 +457,10 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
       <div class="back-row"><button class="back-btn" id="backToSection">← Ecology & Environment</button><span class="crumb">/ LAB</span></div>
       <div class="section-banner"><div><div class="mini-label">ECOLOGY & ENVIRONMENT</div><h1>Laboratory</h1><p>Choose a lab lesson to study</p></div><div class="banner-icon">🧪</div></div>
       <div class="lesson-head"><h2>Available lessons</h2><span>6 lessons</span></div>
+      <div class="important-entry">
+        <div><div class="exam-entry-kicker">YOUR STUDY COLLECTION</div><h2>Önemli Slaytlar</h2><p>Kaydettiğin slaytları tüm laboratuvarlardan burada bul.</p></div>
+        <button class="important-open" id="openImportantSlides" type="button">Aç <span class="important-count">0</span> →</button>
+      </div>
       <div class="lab-list" id="labList"></div>
       <div class="lab-exam-entry">
         <div><div class="exam-entry-kicker">TEST YOUR KNOWLEDGE</div><h2>Comprehensive Lab Exam</h2><p>30 questions · 6 laboratories · 5 question types</p></div>
@@ -446,7 +471,7 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
     <section class="screen" id="readerScreen">
       <div class="back-row"><button class="back-btn" id="backToLabs">← All Ecology Labs</button><span class="crumb" id="readerCrumb">/ LAB 02</span></div>
       <div class="section-banner"><div><div class="mini-label" id="readerKicker">ECOLOGY & ENVIRONMENT · LAB 02</div><h1 id="readerTitle">Lesson title</h1><p id="readerPages">PDF pages</p></div><div class="banner-icon" id="readerIcon">💧</div></div>
-      <div class="study-tools"><button class="study-tool active" id="studyModeBtn">Study cards</button><button class="study-tool" id="reviewModeBtn">Quick review</button></div>
+      <div class="study-tools"><button class="study-tool active" id="studyModeBtn">Study cards</button><button class="study-tool" id="reviewModeBtn">Quick review</button><button class="study-tool" id="openImportantReader">★ Önemli <span class="important-count">0</span></button></div>
       <div id="studyPanel">
         <div class="deck-progress"><span id="cardCounter">7 slides</span><span id="cardPage">Full lesson · Scroll to read</span></div>
         <div class="deck-track"><span id="deckBar"></span></div>
@@ -455,6 +480,17 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
         <button class="back-to-top" id="backToTop" type="button">↑ Back to top</button>
       </div>
       <div id="reviewPanel" style="display:none"></div>
+    </section>
+    <section class="screen" id="importantScreen">
+      <div class="back-row"><button class="back-btn" id="backFromImportant">← All Ecology Labs</button><span class="crumb">/ SAVED</span></div>
+      <div class="section-banner"><div><div class="mini-label">YOUR STUDY COLLECTION</div><h1>Önemli Slaytlar</h1><p>Farklı laboratuvarlardan kaydettiğin slaytlar</p></div><div class="banner-icon">★</div></div>
+      <div class="deck-progress"><span id="importantSlideCount">0 saved slides</span><span>Bu cihazda saklanır</span></div>
+      <div class="important-empty" id="importantEmpty" hidden>
+        <div class="important-empty-icon">☆</div>
+        <h2>Henüz slayt kaydetmedin</h2>
+        <p>Bir derste beğendiğin slaydın yanındaki “☆ Önemli” düğmesine dokun. Burada toplanacak.</p>
+      </div>
+      <div class="slide-stack" id="importantSlideStack"></div>
     </section>
     <section class="screen" id="examScreen">
       <div class="back-row"><button class="back-btn" id="backToExamLabs">← All Ecology Labs</button><span class="crumb">/ EXAM</span></div>
@@ -480,8 +516,13 @@ const courses=[
  {id:5,name:"Phycology",tr:"Algoloji",icon:"🌿"},
  {id:6,name:"Ecology and Environment",tr:"Ekoloji ve Çevre",icon:"🌎"}
 ];
-const screens={home:document.getElementById("homeScreen"),course:document.getElementById("courseScreen"),section:document.getElementById("sectionScreen"),labList:document.getElementById("labListScreen"),reader:document.getElementById("readerScreen"),exam:document.getElementById("examScreen")};
+const screens={home:document.getElementById("homeScreen"),course:document.getElementById("courseScreen"),section:document.getElementById("sectionScreen"),labList:document.getElementById("labListScreen"),reader:document.getElementById("readerScreen"),important:document.getElementById("importantScreen"),exam:document.getElementById("examScreen")};
 let currentCourse=null,currentSection=null,currentLab=null,currentCardIndex=0;
+let importantSlides=[];
+try{
+ const stored=JSON.parse(localStorage.getItem("biostudy-important-slides")||"[]");
+ if(Array.isArray(stored))importantSlides=stored.filter(item=>item&&typeof item.labId==="string"&&item.page!==undefined).map(item=>({labId:String(item.labId),page:String(item.page)}));
+}catch(e){importantSlides=[];}
 const grid=document.getElementById("courseGrid");
 function showScreen(name){
  Object.keys(screens).forEach(function(k){screens[k].classList.toggle("active",k===name)});
@@ -533,6 +574,7 @@ function renderLabList(){
   b.innerHTML='<span class="lab-number"><span>LAB</span><strong>'+escapeHtml(lab.id)+'</strong></span><span class="lab-meta"><strong>'+escapeHtml(lab.shortTitle)+'</strong><small>PDF pages '+escapeHtml(lab.pages)+' · '+lab.slides.length+' slides</small></span><span class="lab-arrow">›</span>';
   b.addEventListener("click",()=>openLab(lab.id)); list.appendChild(b);
  });
+ updateImportantCounts();
 }
 function openLab(id){
  currentLab=(window.LAB_LIBRARY||[]).find(x=>x.id===id); if(!currentLab)return;
@@ -593,6 +635,62 @@ const PDF_FIGURES={
  56:{cell:8,caption:"Mitigation and bioremediation illustration — source PDF page 56"}
 };
 const FIGURE_POSITIONS=["0% 0%","50% 0%","100% 0%","0% 50%","50% 50%","100% 50%","0% 100%","50% 100%","100% 100%"];
+function isImportantSlide(labId,page){
+ return importantSlides.some(item=>item.labId===String(labId)&&String(item.page)===String(page));
+}
+function saveImportantSlides(){
+ try{localStorage.setItem("biostudy-important-slides",JSON.stringify(importantSlides));}catch(e){}
+}
+function updateImportantCounts(){
+ document.querySelectorAll(".important-count").forEach(el=>{el.textContent=String(importantSlides.length);});
+ document.querySelectorAll(".save-slide-btn").forEach(button=>{
+  const saved=isImportantSlide(button.dataset.labId,button.dataset.slidePage);
+  button.classList.toggle("saved",saved);
+  button.setAttribute("aria-pressed",String(saved));
+  button.textContent=saved?"★ Kaydedildi":"☆ Önemli";
+ });
+ const count=document.getElementById("importantSlideCount");
+ if(count)count.textContent=importantSlides.length+" saved slides";
+}
+function toggleImportantSlide(labId,page){
+ const exists=isImportantSlide(labId,page);
+ if(exists)importantSlides=importantSlides.filter(item=>!(item.labId===String(labId)&&String(item.page)===String(page)));
+ else importantSlides.push({labId:String(labId),page:String(page)});
+ saveImportantSlides();
+ updateImportantCounts();
+ if(screens.important.classList.contains("active"))renderImportantSlides();
+}
+function buildLessonSlide(lab,slide,i,showLab){
+ const article=document.createElement("article");
+ article.className="lesson-slide";
+ let sourceLines=(slide.source||[]).filter(line=>!isRepeatedTitleLine(line,slide.title));
+ if(slide.table&&sourceLines.length>1){
+  const rowLabels=(slide.table.rows||[]).map(row=>normalizedText(row[0]));
+  const duplicates=sourceLines.filter(line=>rowLabels.some(label=>label&&normalizedText(line).startsWith(label)));
+  if(duplicates.length>=Math.ceil(sourceLines.length*.75))sourceLines=[];
+ }
+ const page=Number(slide.page);
+ const listPages=new Set([2,3,4,5,9,11,13,14,22,25,26,31,32,33,34,35,36,37,41,42,43,44,45,46,48,49,53,54,55,56,57,58]);
+ const listMode=listPages.has(page);
+ const points=sourceLines.map(line=>{
+  const value=String(line??"");
+  const numbered=/^\s*(?:\d+[.)]|[A-D][.)])/i.test(value);
+  const marked=/^\s*[•❖–-]/.test(value);
+  const cls=numbered?"numbered":(marked||listMode?"bullet":"");
+  return '<div class="slide-point '+cls+'">'+formatSourceLine(value)+'</div>';
+ }).join("");
+ let table="";
+ if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ const visual=PDF_FIGURES[page];
+ let figure="";
+ if(visual)figure='<figure class="slide-figure"><div class="slide-figure-art" role="img" aria-label="'+escapeHtml(visual.caption)+'" style="background-position:'+FIGURE_POSITIONS[visual.cell]+'"></div><figcaption>'+escapeHtml(visual.caption)+'</figcaption></figure>';
+ const translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
+ const saved=isImportantSlide(lab.id,slide.page);
+ const pageLabel=showLab?'LAB '+lab.id+' · SOURCE PDF · PAGE '+slide.page:'SOURCE PDF · PAGE '+slide.page;
+ article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">'+escapeHtml(pageLabel)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div><button type="button" class="save-slide-btn'+(saved?' saved':'')+'" data-lab-id="'+escapeHtml(lab.id)+'" data-slide-page="'+escapeHtml(slide.page)+'" aria-pressed="'+String(saved)+'">'+(saved?'★ Kaydedildi':'☆ Önemli')+'</button></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+figure+translation+'</div>';
+ article.querySelector(".save-slide-btn").addEventListener("click",()=>toggleImportantSlide(lab.id,slide.page));
+ return article;
+}
 function renderStudyCard(){
  if(!currentLab)return;
  const stack=document.getElementById("slideStack"),index=document.getElementById("slideIndex");
@@ -601,36 +699,13 @@ function renderStudyCard(){
  document.getElementById("cardCounter").textContent=slides.length+" slides";
  document.getElementById("cardPage").textContent="Full lesson · Scroll to read";
  slides.forEach((slide,i)=>{
-  const article=document.createElement("article");article.className="lesson-slide";article.id="lesson-slide-"+i;
-  let sourceLines=(slide.source||[]).filter(line=>!isRepeatedTitleLine(line,slide.title));
-  if(slide.table && sourceLines.length>1){
-   const rowLabels=(slide.table.rows||[]).map(row=>normalizedText(row[0]));
-   const duplicates=sourceLines.filter(line=>rowLabels.some(label=>label && normalizedText(line).startsWith(label)));
-   if(duplicates.length>=Math.ceil(sourceLines.length*.75))sourceLines=[];
-  }
-  const page=Number(slide.page);
-  const listPages=new Set([2,3,4,5,9,11,13,14,22,25,26,31,32,33,34,35,36,37,41,42,43,44,45,46,48,49,53,54,55,56,57,58]);
-  const listMode=listPages.has(page);
-  const points=sourceLines.map(line=>{
-   const value=String(line??"");
-   const numbered=/^\s*(?:\d+[.)]|[A-D][.)])/i.test(value);
-   const marked=/^\s*[•❖–-]/.test(value);
-   const cls=numbered?"numbered":(marked||listMode?"bullet":"");
-   return '<div class="slide-point '+cls+'">'+formatSourceLine(value)+'</div>';
-  }).join("");
-  let table="";
-  if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
-  const visual=PDF_FIGURES[page];
-  let figure="";
-  if(visual){
-   figure='<figure class="slide-figure"><div class="slide-figure-art" role="img" aria-label="'+escapeHtml(visual.caption)+'" style="background-position:'+FIGURE_POSITIONS[visual.cell]+'"></div><figcaption>'+escapeHtml(visual.caption)+'</figcaption></figure>';
-  }
-  let translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
-  article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+figure+translation+'</div>';
+  const article=buildLessonSlide(currentLab,slide,i,false);
+  article.id="lesson-slide-"+i;
   stack.appendChild(article);
   const jump=document.createElement("button");jump.type="button";jump.textContent=String(i+1);jump.setAttribute("aria-label","Go to slide "+(i+1));
   jump.addEventListener("click",()=>article.scrollIntoView({behavior:"smooth",block:"start"}));index.appendChild(jump);
  });
+ updateImportantCounts();
  const bar=document.getElementById("deckBar");
  if(window.lessonScrollHandler)window.removeEventListener("scroll",window.lessonScrollHandler);
  window.lessonScrollHandler=()=>{
@@ -642,6 +717,24 @@ function renderStudyCard(){
  };
  window.addEventListener("scroll",window.lessonScrollHandler,{passive:true});
  window.lessonScrollHandler();
+}
+function renderImportantSlides(){
+ const stack=document.getElementById("importantSlideStack");
+ const empty=document.getElementById("importantEmpty");
+ stack.innerHTML="";
+ const saved=importantSlides.map(item=>{
+  const lab=(window.LAB_LIBRARY||[]).find(entry=>entry.id===item.labId);
+  if(!lab)return null;
+  const slide=(lab.slides||[]).find(entry=>String(entry.page)===String(item.page));
+  return slide?{lab,slide}:null;
+ }).filter(Boolean);
+ empty.hidden=saved.length>0;
+ saved.forEach((entry,i)=>stack.appendChild(buildLessonSlide(entry.lab,entry.slide,i,true)));
+ updateImportantCounts();
+}
+function openImportantSlides(){
+ renderImportantSlides();
+ showScreen("important");
 }
 function renderLabExam(){
  const form=document.getElementById("labExamForm");
@@ -734,6 +827,9 @@ function renderReview(){
 document.getElementById("backToTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 document.getElementById("studyModeBtn").addEventListener("click",()=>{document.getElementById("studyModeBtn").classList.add("active");document.getElementById("reviewModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="block";document.getElementById("reviewPanel").style.display="none";});
 document.getElementById("reviewModeBtn").addEventListener("click",()=>{document.getElementById("reviewModeBtn").classList.add("active");document.getElementById("studyModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="none";document.getElementById("reviewPanel").style.display="block";renderReview();});
+document.getElementById("openImportantSlides").addEventListener("click",openImportantSlides);
+document.getElementById("openImportantReader").addEventListener("click",openImportantSlides);
+document.getElementById("backFromImportant").addEventListener("click",()=>showScreen("labList"));
 document.getElementById("backToSection").addEventListener("click",()=>showScreen("course"));
 document.getElementById("backToLabs").addEventListener("click",()=>showScreen("labList"));
 document.getElementById("openLabExam").addEventListener("click",()=>{renderLabExam();document.getElementById("submitLabExam").disabled=false;document.getElementById("examResult").hidden=true;showScreen("exam")});
