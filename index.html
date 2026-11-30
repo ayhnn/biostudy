@@ -456,7 +456,7 @@ function highlightText(value){
   const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
   html=html.replace(new RegExp("("+escaped+")","gi"),"<strong>$1</strong>");
  });
- html=html.replace(/(\\b\\d+(?:[.,]\\d+)?\\s?(?:mg\\s?O₂\\/L|mg\\/L|°C|%|hours?|h)\\b)/gi,"<mark>$1</mark>");
+html=html.replace(/(\b\d+(?:[.,]\d+)?\s?(?:mg\s?O₂\/L|mg\/L|°C|%|hours?|h)\b)/gi,"<mark>$1</mark>");
  return html;
 }
 function renderStudyCard(){
