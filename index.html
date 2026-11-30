@@ -285,6 +285,18 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
 #readerScreen .slide-point{line-height:1.72}
 #readerScreen .slide-point .slide-lead+*{font-weight:400}
 
+
+/* Consistent typographic hierarchy across source slides */
+#readerScreen .slide-point{font-size:15px;line-height:1.72;color:var(--ink);overflow-wrap:anywhere}
+#readerScreen .slide-point .slide-lead{font-weight:850;color:var(--ink)}
+#readerScreen .slide-point .slide-step-number{display:inline-block;min-width:24px;font-weight:850;color:var(--green)}
+#readerScreen .slide-point.numbered{padding:0;border:0;background:transparent}
+#readerScreen .slide-point.bullet{position:relative;padding-left:18px}
+#readerScreen .slide-point.bullet:before{content:"";position:absolute;left:2px;top:.73em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+#readerScreen .slide-source{gap:12px}
+#readerScreen .slide-table{font-size:12px;line-height:1.55}
+#readerScreen .slide-table th{font-weight:850}
+
 </style>
 </head>
 <body>
@@ -468,12 +480,38 @@ function openLab(id){
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function formatSourceLine(value){
- const raw=String(value??"");
- const escaped=escapeHtml(raw);
- if(/:\\s*$/.test(raw))return '<strong class="slide-lead">'+escaped+'</strong>';
- const match=raw.match(/^([^:;]{2,75})(:|;)(\\s*)(.*)$/);
- if(match)return '<strong class="slide-lead">'+escapeHtml(match[1]+match[2])+'</strong>'+escapeHtml(match[3]+match[4]);
- return escaped;
+ const raw=String(value??"").trim();
+ const safe=escapeHtml(raw);
+ const step=raw.match(/^((?:\d+[.)]|[A-D][.)])\s*)(.*)$/i);
+ let body=raw,number="";
+ if(step){number=step[1];body=step[2];}
+ const lead=body.match(/^(.{2,78}?)(:|;)\s+(.*)$/);
+ if(lead){
+  return (number?'<span class="slide-step-number">'+escapeHtml(number.trim())+'</span> ':"")+
+   '<strong class="slide-lead">'+escapeHtml(lead[1]+lead[2])+'</strong> '+escapeHtml(lead[3]);
+ }
+ if(/:\s*$/.test(body)){
+  return (number?'<span class="slide-step-number">'+escapeHtml(number.trim())+'</span> ':"")+
+   '<strong class="slide-lead">'+escapeHtml(body)+'</strong>';
+ }
+ const formula=body.match(/^([A-Za-z][A-Za-z0-9 .()⁺₂₃-]{0,38})\s*=\s*(.+)$/);
+ if(formula)return '<strong class="slide-lead">'+escapeHtml(formula[1].trim())+' =</strong> '+escapeHtml(formula[2]);
+ if(number)return '<span class="slide-step-number">'+escapeHtml(number.trim())+'</span> '+escapeHtml(body);
+ const normalized=raw.toLowerCase().replace(/[.]$/,"").trim();
+ if(/^(unit of measurement and reporting|how to sample soil|human health & drinking water safety|agriculture & industrial applications)$/.test(normalized)){
+  return '<strong class="slide-lead">'+safe+'</strong>';
+ }
+ const words=raw.replace(/[.,:;()]/g,"").split(/\s+/).filter(Boolean);
+ const titleCase=words.length>=2 && words.length<=8 &&
+   words.filter(w=>/^[A-Z]/.test(w)||/^(of|and|the|to|vs|in|on|for|&)$/i.test(w)).length/words.length>=.8 &&
+   !/\b(is|are|can|means|because|when|that|which)\b/i.test(raw);
+ if(titleCase && raw.length<=75)return '<strong class="slide-lead">'+safe+'</strong>';
+ return safe;
+}
+function normalizedText(value){return String(value??"").toLowerCase().replace(/[^a-z0-9]+/g,"");}
+function isRepeatedTitleLine(line,title){
+ const a=normalizedText(line),b=normalizedText(title);
+ return a.length>=4 && b.includes(a);
 }
 function renderStudyCard(){
  if(!currentLab)return;
@@ -484,9 +522,20 @@ function renderStudyCard(){
  document.getElementById("cardPage").textContent="Full lesson · Scroll to read";
  slides.forEach((slide,i)=>{
   const article=document.createElement("article");article.className="lesson-slide";article.id="lesson-slide-"+i;
-  const points=(slide.source||[]).map(line=>{
+  let sourceLines=(slide.source||[]).filter(line=>!isRepeatedTitleLine(line,slide.title));
+  if(slide.table && sourceLines.length>1){
+   const rowLabels=(slide.table.rows||[]).map(row=>normalizedText(row[0]));
+   const duplicates=sourceLines.filter(line=>rowLabels.some(label=>label && normalizedText(line).startsWith(label)));
+   if(duplicates.length>=Math.ceil(sourceLines.length*.75))sourceLines=[];
+  }
+  const page=Number(slide.page);
+  const listPages=new Set([2,3,4,5,9,11,13,14,22,25,26,31,32,33,34,35,36,37,41,42,43,44,45,46,48,49,53,54,55,56,57,58]);
+  const listMode=listPages.has(page);
+  const points=sourceLines.map(line=>{
    const value=String(line??"");
-   const cls=/^\s*\d+[.)]/.test(value)?"numbered":/^\s*[•–-]/.test(value)?"bullet":"";
+   const numbered=/^\s*(?:\d+[.)]|[A-D][.)])/i.test(value);
+   const marked=/^\s*[•❖–-]/.test(value);
+   const cls=numbered?"numbered":(marked||listMode?"bullet":"");
    return '<div class="slide-point '+cls+'">'+formatSourceLine(value)+'</div>';
   }).join("");
   let table="";
