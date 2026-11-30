@@ -279,6 +279,12 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
 #readerScreen .slide-source{gap:13px}
 #readerScreen .slide-table th{background:var(--surface-2);color:var(--ink);font-weight:750}
 
+
+/* Bold source-defined labels and subheadings only */
+#readerScreen .slide-point .slide-lead{font-weight:850;color:var(--ink);letter-spacing:-.12px}
+#readerScreen .slide-point{line-height:1.72}
+#readerScreen .slide-point .slide-lead+*{font-weight:400}
+
 </style>
 </head>
 <body>
@@ -461,6 +467,14 @@ function openLab(id){
  renderStudyCard(); showScreen("reader");
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function formatSourceLine(value){
+ const raw=String(value??"");
+ const escaped=escapeHtml(raw);
+ if(/:\\s*$/.test(raw))return '<strong class="slide-lead">'+escaped+'</strong>';
+ const match=raw.match(/^([^:;]{2,75})(:|;)(\\s*)(.*)$/);
+ if(match)return '<strong class="slide-lead">'+escapeHtml(match[1]+match[2])+'</strong>'+escapeHtml(match[3]+match[4]);
+ return escaped;
+}
 function renderStudyCard(){
  if(!currentLab)return;
  const stack=document.getElementById("slideStack"),index=document.getElementById("slideIndex");
@@ -473,7 +487,7 @@ function renderStudyCard(){
   const points=(slide.source||[]).map(line=>{
    const value=String(line??"");
    const cls=/^\s*\d+[.)]/.test(value)?"numbered":/^\s*[•–-]/.test(value)?"bullet":"";
-   return '<div class="slide-point '+cls+'">'+escapeHtml(value)+'</div>';
+   return '<div class="slide-point '+cls+'">'+formatSourceLine(value)+'</div>';
   }).join("");
   let table="";
   if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
