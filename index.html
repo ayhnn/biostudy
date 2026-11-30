@@ -648,7 +648,7 @@ function renderLabExam(){
  form.innerHTML="";
  (window.LAB_EXAM||[]).forEach((section,sectionIndex)=>{
   const group=document.createElement("section");group.className="exam-section";
-  group.innerHTML='<header class="exam-section-head"><span class="exam-section-no">'+String(sectionIndex+1).padStart(2,"0")+'</span><div><h2>'+escapeHtml(section.section)+'</h2><p>6 questions</p></div></header>';
+  group.innerHTML='<header class="exam-section-head"><span class="exam-section-no">'+String(sectionIndex+1).padStart(2,"0")+'</span><div><h2>'+escapeHtml(section.section)+'</h2><p>8 questions</p></div></header>';
   section.items.forEach((item,itemIndex)=>{
    const card=document.createElement("article");card.className="exam-question";card.dataset.qid=item.id;
    let control="";
