@@ -267,6 +267,18 @@ body.dark #readerScreen .slide-highlight{background:#332c19;border-color:#675728
 #readerScreen .back-to-top{display:block;margin:20px auto 4px;padding:11px 16px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--green);font-size:12px;font-weight:850}
 @media(min-width:680px){#readerScreen .slide-body{padding:22px 24px 24px}#readerScreen .slide-head{padding:22px 24px}#readerScreen .slide-point{font-size:15px}}
 
+
+/* Source-faithful, minimal slide typography */
+#readerScreen .slide-head{background:var(--surface)}
+#readerScreen .slide-point strong{color:inherit;font-weight:inherit}
+#readerScreen .slide-point mark{background:transparent;color:inherit;padding:0;font-weight:inherit}
+#readerScreen .slide-point{font-size:15px;line-height:1.75;color:var(--ink);overflow-wrap:anywhere}
+#readerScreen .slide-point.bullet{padding-left:19px}
+#readerScreen .slide-point.bullet:before{width:5px;height:5px;background:var(--muted)}
+#readerScreen .slide-point.numbered{padding:0;border:0;border-radius:0;background:transparent}
+#readerScreen .slide-source{gap:13px}
+#readerScreen .slide-table th{background:var(--surface-2);color:var(--ink);font-weight:750}
+
 </style>
 </head>
 <body>
@@ -449,16 +461,6 @@ function openLab(id){
  renderStudyCard(); showScreen("reader");
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function highlightText(value){
- let html=escapeHtml(value);
- const terms=["Dissolved Oxygen","DO","Electrical Conductivity","EC","Total Dissolved Solids","TDS","pH","Soil Moisture","Air Pollution","Soil Pollution","Photosynthesis","Respiration","Temperature","Salinity","Turbulence","Phytoplankton","Nitrogen","Phosphorus","Bacteria","Particulate Matter","PM10","PM2.5","Primary pollutants","Secondary pollutants","O₂","mg/L","mg O₂/L","°C","105°C","24 hours","24 h"];
- terms.sort((a,b)=>b.length-a.length).forEach(term=>{
-  const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  html=html.replace(new RegExp("("+escaped+")","gi"),"<strong>$1</strong>");
- });
-html=html.replace(/(\b\d+(?:[.,]\d+)?\s?(?:mg\s?O₂\/L|mg\/L|°C|%|hours?|h)\b)/gi,"<mark>$1</mark>");
- return html;
-}
 function renderStudyCard(){
  if(!currentLab)return;
  const stack=document.getElementById("slideStack"),index=document.getElementById("slideIndex");
@@ -471,13 +473,10 @@ function renderStudyCard(){
   const points=(slide.source||[]).map(line=>{
    const value=String(line??"");
    const cls=/^\s*\d+[.)]/.test(value)?"numbered":/^\s*[•–-]/.test(value)?"bullet":"";
-   return '<div class="slide-point '+cls+'">'+highlightText(value)+'</div>';
+   return '<div class="slide-point '+cls+'">'+escapeHtml(value)+'</div>';
   }).join("");
   let table="";
-  if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+highlightText(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
-  let focus=slide.important?'<div class="slide-highlight"><div><b>✦ EXAM FOCUS</b>'+highlightText(slide.important)+'</div></div>':"";
-  let terms=(slide.terms||[]).length?'<div class="slide-terms">'+slide.terms.map(t=>'<span class="slide-term"><b>'+escapeHtml(t[0])+'</b>'+escapeHtml(t[1])+'</span>').join("")+'</div>':"";
-  let sourceNote=slide.sourceNote?'<div class="slide-source-note"><b>Source note:</b> '+escapeHtml(slide.sourceNote)+'</div>':"";
+  if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
   let translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
   article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">SOURCE PDF · PAGE '+escapeHtml(slide.page)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+focus+terms+sourceNote+translation+'</div>';
   stack.appendChild(article);
