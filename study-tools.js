@@ -157,12 +157,16 @@ async function openPdfResource(resource){
  $("bsPdfMeta").textContent=courseName(resource.course_id)+" · "+(resource.section||"General")+" · Link valid for 1 hour";
  $("bsPdfOpenTab").href=activePdfUrl;
  $("bsPdfDownload").href=activePdfUrl+(activePdfUrl.includes("?")?"&":"?")+"download";
- $("bsPdfMarkDone").textContent="Mark reviewed";
- $("bsPdfMarkDone").classList.remove("is-complete");
+ const previous=progressFor(resource.course_id,resource.section||"General","resource",resource.id);
+ const reviewed=Boolean(previous&&previous.completed);
+ $("bsPdfMarkDone").textContent=reviewed?"Reviewed ✓":"Mark reviewed";
+ $("bsPdfMarkDone").classList.toggle("is-complete",reviewed);
  $("bsPdfFrame").src=activePdfUrl+"#toolbar=1&navpanes=0&view=FitH";
  $("bsPdfModal").hidden=false;
  document.body.style.overflow="hidden";
- await saveProgress({course_id:resource.course_id,section:resource.section||"General",item_type:"resource",item_id:resource.id,progress_percent:15,completed:false});
+ if(!reviewed){
+  await saveProgress({course_id:resource.course_id,section:resource.section||"General",item_type:"resource",item_id:resource.id,progress_percent:Math.max(15,Number(previous?.progress_percent)||0),completed:false});
+ }
 }
 function resourceCard(r){
  const p=progressFor(r.course_id,r.section||"General","resource",r.id);
@@ -346,7 +350,9 @@ function injectPracticePanel(){
  const exam=$("examScreen");if(!exam||$("bsPractice"))return;
  const node=document.createElement("section");node.id="bsPractice";node.className="bs-practice";
  node.innerHTML='<h2>Question bank practice</h2><p>Build a focused practice set from the questions your administrator has added. Objective questions are graded automatically; written answers include model answers for self-checking.</p><div class="bs-practice-controls"><label>COURSE<select id="bsPracticeCourse">'+COURSES.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("")+'</select></label><label>QUESTION COUNT<select id="bsPracticeCount"><option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="20">20 questions</option><option value="50">All available</option></select></label></div><button type="button" class="bs-practice-start" id="bsPracticeStart">Build practice set</button><div id="bsPracticeContent"></div>';
- const form=$("labExamForm");form.insertAdjacentElement("beforebegin",node);
+ const result=$("examResult");
+ if(result)result.insertAdjacentElement("afterend",node);
+ else $("examScreen").appendChild(node);
  $("bsPracticeStart").addEventListener("click",startQuestionBankPractice);
 }
 async function startQuestionBankPractice(){
