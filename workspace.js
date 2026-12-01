@@ -23,6 +23,11 @@ let editingQuestion = null;
 let adminResources = [];
 let adminQuestions = [];
 
+// Shared client/state bridge for the optional study tools module.
+window.BIOSTUDY_CLIENT = client;
+window.BIOSTUDY_GET_USER = () => user;
+window.BIOSTUDY_GET_PROFILE = () => profile;
+
 function show(name){
   document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id===name+"Screen"));
   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
@@ -211,14 +216,27 @@ function adminGuard(){
 function renderResources(){
   const list=$("adminResourcesList");
   if(!adminResources.length){list.innerHTML='<div class="workspace-empty">No shared PDF resources have been uploaded yet.</div>';return;}
-  list.innerHTML=adminResources.map(r=>'<article class="workspace-record"><strong>'+escapeHTML(r.title)+'</strong><small>'+escapeHTML(courseName(r.course_id))+' · '+escapeHTML(r.description||"PDF resource")+'</small><div class="workspace-actions"><button class="workspace-mini" data-resource-open="'+escapeHTML(r.id)+'" type="button">Open PDF</button><button class="workspace-mini" data-resource-delete="'+escapeHTML(r.id)+'" type="button">Delete</button></div></article>').join("");
+  list.innerHTML=adminResources.map(r=>'<article class="workspace-record"><strong>'+escapeHTML(r.title)+'</strong><small>'+escapeHTML(courseName(r.course_id))+' · '+escapeHTML(r.section||"General")+' · '+escapeHTML(r.description||"PDF resource")+'</small><div class="workspace-actions"><button class="workspace-mini" data-resource-open="'+escapeHTML(r.id)+'" type="button">Read PDF</button><button class="workspace-mini" data-resource-edit="'+escapeHTML(r.id)+'" type="button">Edit details</button><button class="workspace-mini" data-resource-delete="'+escapeHTML(r.id)+'" type="button">Delete</button></div></article>').join("");
   list.querySelectorAll("[data-resource-open]").forEach(btn=>btn.addEventListener("click",()=>openResource(btn.dataset.resourceOpen)));
+  list.querySelectorAll("[data-resource-edit]").forEach(btn=>btn.addEventListener("click",()=>editResource(btn.dataset.resourceEdit)));
   list.querySelectorAll("[data-resource-delete]").forEach(btn=>btn.addEventListener("click",()=>deleteResource(btn.dataset.resourceDelete)));
 }
 async function loadResources(){
   const {data,error}=await client.from("course_resources").select("*").order("created_at",{ascending:false});
   if(error){message("adminMessage","Could not load PDF resources: "+error.message,"error");return;}
   adminResources=data||[];renderResources();
+}
+async function editResource(id){
+  if(!adminGuard())return;
+  const resource=adminResources.find(r=>r.id===id);if(!resource)return;
+  const title=prompt("Resource title",resource.title||"");if(title===null)return;
+  const description=prompt("Resource description",resource.description||"");if(description===null)return;
+  const section=prompt("Section: General, Theory or Lab",resource.section||"General");if(section===null)return;
+  const normalizedSection=["general","theory","lab"].find(x=>x===section.trim().toLowerCase());
+  if(!title.trim()||!normalizedSection){message("adminMessage","Enter a title and use General, Theory or Lab as the section.","error");return;}
+  const {error}=await client.from("course_resources").update({title:title.trim(),description:description.trim(),section:normalizedSection[0].toUpperCase()+normalizedSection.slice(1)}).eq("id",id);
+  if(error){message("adminMessage","Could not update resource: "+error.message,"error");return;}
+  message("adminMessage","Resource details updated.","success");await loadResources();
 }
 async function uploadResource(event){
   event.preventDefault();if(!adminGuard())return;
@@ -231,7 +249,7 @@ async function uploadResource(event){
   $("uploadResourceButton").disabled=true;
   const uploaded=await client.storage.from("course-resources").upload(path,file,{contentType:"application/pdf",upsert:false});
   if(uploaded.error){message("adminMessage","PDF upload failed: "+uploaded.error.message,"error");$("uploadResourceButton").disabled=false;return;}
-  const record={course_id:$("resourceCourse").value,title:$("resourceTitle").value.trim(),description:$("resourceDescription").value.trim(),file_path:path,uploaded_by:user.id};
+  const record={course_id:$("resourceCourse").value,section:$("resourceSection")?.value||"General",title:$("resourceTitle").value.trim(),description:$("resourceDescription").value.trim(),file_path:path,uploaded_by:user.id};
   const saved=await client.from("course_resources").insert(record).select().single();
   if(saved.error){
     await client.storage.from("course-resources").remove([path]);
@@ -243,6 +261,7 @@ async function uploadResource(event){
 }
 async function openResource(id){
   const resource=adminResources.find(r=>r.id===id);if(!resource)return;
+  if(window.BioStudyTools?.openPdfResource){window.BioStudyTools.openPdfResource(resource);return;}
   const popup=window.open("about:blank","_blank");
   const {data,error}=await client.storage.from("course-resources").createSignedUrl(resource.file_path,300);
   if(error){if(popup)popup.close();message("adminMessage","Could not create a download link: "+error.message,"error");return;}
@@ -330,6 +349,11 @@ async function renderCourseResources(){
 function init(){
   $("noteCourse").innerHTML=courseOptions("");
   $("resourceCourse").innerHTML=coursesList.map(c=>'<option value="'+c.id+'">'+escapeHTML(c.name)+'</option>').join("");
+  if(!$("resourceSection")){
+    const field=document.createElement("div");field.className="workspace-field";
+    field.innerHTML='<label for="resourceSection">SECTION</label><select id="resourceSection"><option value="General">General</option><option value="Theory">Theory</option><option value="Lab">Lab</option></select>';
+    $("resourceCourse").closest(".workspace-field").insertAdjacentElement("afterend",field);
+  }
   $("questionCourse").innerHTML=coursesList.map(c=>'<option value="'+c.id+'">'+escapeHTML(c.name)+'</option>').join("");
   if(!hasConfig){
     $("accountSetupWarning").hidden=false;
