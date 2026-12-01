@@ -14,7 +14,7 @@ const LOCAL_PROGRESS="biostudy-progress-v1";
 const LOCAL_ATTEMPTS="biostudy-attempts-v1";
 let activeUser=null,progressRows=[],attemptRows=[],activeResource=null,activePdfUrl="";
 let lessonObserver=null,lessonObserverKey="",lessonSeen=new Set(),lessonSaveTimer=null,lessonPercent=0;
-let examTimer=null,examStartedAt=0,examAttemptSaved=false,practiceQuestions=[],practiceStartedAt=0;
+let examTimer=null,examStartedAt=0,examAttemptSaved=false,wasExamActive=false,practiceQuestions=[],practiceStartedAt=0;
 const reducedMotion=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const norm=value=>String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"");
@@ -31,21 +31,25 @@ function setLocalProgress(rows){try{localStorage.setItem(LOCAL_PROGRESS,JSON.str
 function getLocalAttempts(){try{const v=JSON.parse(localStorage.getItem(LOCAL_ATTEMPTS)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}}
 function setLocalAttempts(rows){try{localStorage.setItem(LOCAL_ATTEMPTS,JSON.stringify(rows));}catch(_){}}
 function progressFor(c,s,t,i){return progressRows.find(r=>keyOf(r.course_id,r.section,r.item_type,r.item_id)===keyOf(c,s,t,i))||null;}
+function mergeProgressMemory(row){
+ const key=keyOf(row.course_id,row.section,row.item_type,row.item_id);
+ const pidx=progressRows.findIndex(r=>keyOf(r.course_id,r.section,r.item_type,r.item_id)===key);
+ if(pidx>=0)progressRows[pidx]={...progressRows[pidx],...row};else progressRows.push(row);
+}
 function upsertLocalProgress(row){
  const rows=getLocalProgress(),key=keyOf(row.course_id,row.section,row.item_type,row.item_id),idx=rows.findIndex(r=>keyOf(r.course_id,r.section,r.item_type,r.item_id)===key);
  if(idx>=0)rows[idx]={...rows[idx],...row};else rows.push(row);
  setLocalProgress(rows);
- const pidx=progressRows.findIndex(r=>keyOf(r.course_id,r.section,r.item_type,r.item_id)===key);
- if(pidx>=0)progressRows[pidx]={...progressRows[pidx],...row};else progressRows.push(row);
+ mergeProgressMemory(row);
 }
 async function saveProgress(data){
  const now=new Date().toISOString();
  const row={user_id:activeUser?.id||null,course_id:String(data.course_id),section:String(data.section||"General"),item_type:data.item_type,item_id:String(data.item_id),progress_percent:Math.max(0,Math.min(100,Number(data.progress_percent)||0)),last_position:Math.max(0,Number(data.last_position)||0),completed:Boolean(data.completed),completed_at:data.completed?now:(data.completed_at||null),updated_at:now};
- upsertLocalProgress(row);
  if(client&&activeUser){
+  mergeProgressMemory(row);
   const {error}=await client.from("study_progress").upsert(row,{onConflict:"user_id,course_id,section,item_type,item_id"});
-  if(error){console.warn("BioStudy progress sync:",error.message);toast("Progress saved on this device; cloud sync needs attention.");}
- }
+  if(error){console.warn("BioStudy progress sync:",error.message);toast("Cloud progress could not sync. Please retry when connected.");}
+ }else upsertLocalProgress(row);
  renderDashboard();
  return row;
 }
@@ -64,9 +68,9 @@ async function loadLearningData(){
    client.from("exam_attempts").select("*").order("created_at",{ascending:false}).limit(30)
   ]);
   if(!p.error)progressRows=p.data||[];
-  else progressRows=getLocalProgress();
+  else progressRows=getLocalProgress().filter(r=>!r.user_id||r.user_id===activeUser.id);
   if(!a.error)attemptRows=a.data||[];
-  else attemptRows=getLocalAttempts();
+  else attemptRows=getLocalAttempts().filter(r=>!r.user_id||r.user_id===activeUser.id);
  }else{
   progressRows=getLocalProgress();
   attemptRows=getLocalAttempts();
@@ -80,7 +84,7 @@ async function saveAttempt(stats){
  const data={user_id:activeUser?.id||null,course_id:String(stats.course_id||"6"),exam_id:String(stats.exam_id||"ecology-lab-40"),correct_count:Number(stats.correct_count)||0,objective_total:Number(stats.objective_total)||0,answered_count:Number(stats.answered_count)||0,question_total:Number(stats.question_total)||0,score_percent:Number(stats.score_percent)||0,duration_seconds:Number(stats.duration_seconds)||0};
  if(client&&activeUser){
   const {data:created,error}=await client.from("exam_attempts").insert({...data,user_id:activeUser.id}).select().single();
-  if(error){console.warn("Exam history sync:",error.message);saveLocalAttempt({...data,created_at:new Date().toISOString()});toast("Result saved on this device; cloud history sync failed.");}
+  if(error){console.warn("Exam history sync:",error.message);attemptRows.unshift({...data,created_at:new Date().toISOString()});toast("Result is visible in this session; cloud history sync failed.");}
   else attemptRows.unshift(created);
  }else saveLocalAttempt({...data,created_at:new Date().toISOString()});
  renderDashboard();
@@ -231,7 +235,6 @@ async function setupLessonTracking(){
  const slides=[...document.querySelectorAll("#slideStack .lesson-slide")];
  if(!labId||!slides.length)return;
  const nextKey=keyOf("6","Lab","lesson",labId);
- if(lessonObserverKey===nextKey&&lessonObserver)return;
  if(lessonObserver)lessonObserver.disconnect();
  lessonObserverKey=nextKey;lessonSeen=new Set();
  const old=progressFor("6","Lab","lesson",labId);
@@ -383,17 +386,21 @@ async function gradeQuestionBankPractice(event){
  const form=event.currentTarget;let correct=0,objective=0,answered=0;
  practiceQuestions.forEach((q,i)=>{
   const card=form.querySelector('[data-qid="'+q.id+'"]');const type=String(q.question_type||"").toLowerCase();
-  let value="",isObj=false,isCorrect=false,correctText=q.correct_answer||q.answer||"";
+  let value="",isObj=false,isCorrect=false,correctText=q.correct_answer||q.answer||"",selectedIndex=-1;
+  const choices=Array.isArray(q.choices)?q.choices:[];
   if(type.includes("multiple")||type.includes("true")){
    isObj=true;const picked=card.querySelector('input[type="radio"]:checked');value=picked?.value||"";
+   if(type.includes("multiple"))selectedIndex=choices.findIndex(choice=>String(choice)===String(value));
   }else if(type.includes("fill")){
    isObj=true;value=card.querySelector('input[type="text"]')?.value.trim()||"";
   }else value=card.querySelector("textarea")?.value.trim()||"";
   if(value)answered++;
   if(isObj){
    objective++;
+   const expected=norm(q.correct_answer||q.answer||"");
+   const correctIndex=choices.findIndex((choice,j)=>expected===norm(choice)||expected===norm("Option "+String.fromCharCode(65+j))||expected===norm(String.fromCharCode(65+j)));
    const accepted=String(q.correct_answer||q.answer||"").split(/[;|]/).map(norm).filter(Boolean);
-   isCorrect=!!value&&accepted.includes(norm(value));
+   isCorrect=!!value&&(correctIndex>=0?selectedIndex===correctIndex:accepted.includes(norm(value)));
    if(isCorrect)correct++;
   }
   const feedback=document.createElement("div");feedback.className="bs-practice-feedback";
@@ -413,10 +420,13 @@ function initScreenObservers(){
  const observer=new MutationObserver(()=>{
   if($("sectionScreen")?.classList.contains("active")||$("labListScreen")?.classList.contains("active"))renderSectionResources();
   if($("readerScreen")?.classList.contains("active"))setupLessonTracking();
-  if($("examScreen")?.classList.contains("active")){
+  const examNow=$("examScreen")?.classList.contains("active");
+  if(examNow){
+   if(!wasExamActive){examAttemptSaved=false;examStartedAt=Date.now();}
    injectExamTools();injectPracticePanel();attachNativeExamHandlers();
    if($("labExamForm")?.children.length)startExamTimer();
-  }else clearInterval(examTimer);
+   wasExamActive=true;
+  }else{clearInterval(examTimer);wasExamActive=false;}
  });
  document.querySelectorAll(".screen").forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["class"]}));
  const stack=$("slideStack");
