@@ -550,7 +550,8 @@ try{
 const grid=document.getElementById("courseGrid");
 function showScreen(name){
  Object.keys(screens).forEach(function(k){screens[k].classList.toggle("active",k===name)});
- window.scrollTo({top:0,behavior:"smooth"});
+ const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
 }
 function renderCourses(query){
  const q=(query||"").trim().toLocaleLowerCase();
@@ -575,6 +576,21 @@ function openCourse(id){
  document.getElementById("courseTranslation").textContent=currentCourse.tr;
  showScreen("course");
 }
+const scriptLoads=Object.create(null);
+function loadScriptOnce(src){
+ if(src==="lab-data.js"&&Array.isArray(window.LAB_LIBRARY))return Promise.resolve();
+ if(src==="lab-exam.js"&&Array.isArray(window.LAB_EXAM))return Promise.resolve();
+ if(!scriptLoads[src]){
+  scriptLoads[src]=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src=src;script.async=true;
+   script.onload=resolve;
+   script.onerror=function(){delete scriptLoads[src];reject(new Error("Unable to load "+src));};
+   document.head.appendChild(script);
+  });
+ }
+ return scriptLoads[src];
+}
 function openSection(type){
  if(!currentCourse)return;
  currentSection=type;
@@ -588,7 +604,15 @@ function openSection(type){
  document.getElementById("sectionIcon").innerHTML=isTheory?
  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>':
  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M8 14h8"/></svg>';
- if(currentCourse.id===6 && !isTheory){ renderLabList(); showScreen("labList"); return; }
+ if(currentCourse.id===6 && !isTheory){
+  showScreen("labList");
+  const list=document.getElementById("labList");
+  list.innerHTML='<div class="loading-state">Loading laboratory lessons…</div>';
+  loadScriptOnce("lab-data.js").then(renderLabList).catch(function(){
+   list.innerHTML='<div class="loading-state">The laboratory library could not be loaded. Check your connection and try again.</div>';
+  });
+  return;
+ }
  showScreen("section");
 }
 function renderLabList(){
@@ -647,22 +671,47 @@ function isRepeatedTitleLine(line,title){
  const a=normalizedText(line),b=normalizedText(title);
  return a.length>=4 && b.includes(a);
 }
-const PDF_FIGURES={
- 16:{cell:0,caption:"Specific conductance categories — source PDF page 16"},
- 35:{cell:1,caption:"Methods for determining soil moisture — source PDF page 35"},
- 38:{cell:2,caption:"Soil moisture percentage formula — source PDF page 38"},
- 51:{cell:3,caption:"Photographs shown in the soil-pollution introduction — source PDF page 51"},
- 52:{cell:4,caption:"Soil contamination site photograph — source PDF page 52"},
- 53:{cell:5,caption:"Plant-life effects illustration — source PDF page 53"},
- 54:{cell:6,caption:"Animal-life and biomagnification illustration — source PDF page 54"},
- 55:{cell:7,caption:"Ecological effects illustration — source PDF page 55"},
- 56:{cell:8,caption:"Mitigation and bioremediation illustration — source PDF page 56"}
-};
-const FIGURE_POSITIONS=["0% 0%","50% 0%","100% 0%","0% 50%","50% 50%","100% 50%","0% 100%","50% 100%","100% 100%"];
 function originalPageAtlas(page){const n=Math.max(1,Math.min(59,Number(page)||1))-1;return "assets/lab-pages-atlas-"+(Math.floor(n/24)+1)+".webp";}
 function originalPagePosition(page){const n=(Math.max(1,Math.min(59,Number(page)||1))-1)%24;const col=n%4,row=Math.floor(n/4);return (col/3*100).toFixed(4)+'% '+(row/5*100).toFixed(4)+'%';}
-function openOriginalPage(page){const modal=document.getElementById("originalPageModal");document.getElementById("originalPageModalArt").style.backgroundImage='url("'+originalPageAtlas(page)+'")';document.getElementById("originalPageModalArt").style.backgroundPosition=originalPagePosition(page);document.getElementById("originalPageModalTitle").textContent="ORIGINAL PDF · PAGE "+page+" · TAP × TO CLOSE";modal.hidden=false;document.body.style.overflow="hidden";document.getElementById("closeOriginalPage").focus();}
-function closeOriginalPage(){document.getElementById("originalPageModal").hidden=true;document.body.style.overflow="";}
+function openOriginalPage(page){
+ const modal=document.getElementById("originalPageModal");
+ const art=document.getElementById("originalPageModalArt");
+ const title=document.getElementById("originalPageModalTitle");
+ const imageUrl=originalPageAtlas(page);
+ art.style.backgroundImage="none";
+ art.textContent="Loading original slide…";
+ art.dataset.page=String(page);
+ art.classList.add("loading");
+ art.style.backgroundPosition=originalPagePosition(page);
+ title.textContent="LOADING ORIGINAL PDF · PAGE "+page;
+ modal.hidden=false;
+ document.body.style.overflow="hidden";
+ document.getElementById("closeOriginalPage").focus();
+ const image=new Image();
+ image.decoding="async";
+ image.onload=function(){
+  if(modal.hidden||art.dataset.page!==String(page))return;
+  art.textContent="";
+  art.style.backgroundImage='url("'+imageUrl+'")';
+  art.classList.remove("loading");
+  title.textContent="ORIGINAL PDF · PAGE "+page;
+ };
+ image.onerror=function(){
+  if(modal.hidden||art.dataset.page!==String(page))return;
+  art.textContent="The original page could not be loaded. Check your connection and try again.";
+  title.textContent="IMAGE LOAD FAILED";
+ };
+ image.src=imageUrl;
+}
+function closeOriginalPage(){
+ const modal=document.getElementById("originalPageModal");
+ const art=document.getElementById("originalPageModalArt");
+ modal.hidden=true;
+ art.style.backgroundImage="none";
+ art.textContent="";
+ art.classList.remove("loading");
+ document.body.style.overflow="";
+}
 function isImportantSlide(labId,page){
  return importantSlides.some(item=>item.labId===String(labId)&&String(item.page)===String(page));
 }
@@ -709,14 +758,11 @@ function buildLessonSlide(lab,slide,i,showLab){
  }).join("");
  let table="";
  if(slide.table)table='<div class="slide-table-wrap"><table class="slide-table"><thead><tr>'+slide.table.headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join("")+'</tr></thead><tbody>'+slide.table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHtml(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
- const visual=PDF_FIGURES[page];
- let figure="";
- if(visual)figure='<figure class="slide-figure"><div class="slide-figure-art" role="img" aria-label="'+escapeHtml(visual.caption)+'" style="background-position:'+FIGURE_POSITIONS[visual.cell]+'"></div><figcaption>'+escapeHtml(visual.caption)+'</figcaption></figure>';
- const originalPage='<div class="original-page-card"><div class="original-page-label"><span>ORIGINAL SLIDE</span><span>PDF PAGE '+escapeHtml(page)+'</span></div><button type="button" class="original-page-preview" style="background-image:url(\''+originalPageAtlas(page)+'\');background-position:'+originalPagePosition(page)+'" aria-label="Enlarge original PDF page '+escapeHtml(page)+'"></button><p class="original-page-hint">Orijinal slayt · Büyütmek için görsele dokun</p></div>';
+ const originalPage='<div class="original-page-card"><div class="original-page-label"><span>ORIGINAL SLIDE</span><span>PDF PAGE '+escapeHtml(page)+'</span></div><button type="button" class="original-page-preview" data-page="'+escapeHtml(page)+'" aria-label="Open original PDF page '+escapeHtml(page)+'"><span class="original-page-preview-mark" aria-hidden="true">▤</span><span class="original-page-preview-title">View original PDF page</span><span class="original-page-preview-meta">Tap to open the full-size slide</span></button></div>';
  const translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
  const saved=isImportantSlide(lab.id,slide.page);
  const pageLabel=showLab?'LAB '+lab.id+' · SOURCE PDF · PAGE '+slide.page:'SOURCE PDF · PAGE '+slide.page;
- article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">'+escapeHtml(pageLabel)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div><button type="button" class="save-slide-btn'+(saved?' saved':'')+'" data-lab-id="'+escapeHtml(lab.id)+'" data-slide-page="'+escapeHtml(slide.page)+'" aria-pressed="'+String(saved)+'">'+(saved?'★ Kaydedildi':'☆ Önemli')+'</button></header><div class="slide-body">'+originalPage+'<div class="slide-source">'+points+'</div>'+table+figure+translation+'</div>';
+ article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">'+escapeHtml(pageLabel)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div><button type="button" class="save-slide-btn'+(saved?' saved':'')+'" data-lab-id="'+escapeHtml(lab.id)+'" data-slide-page="'+escapeHtml(slide.page)+'" aria-pressed="'+String(saved)+'">'+(saved?'★ Kaydedildi':'☆ Önemli')+'</button></header><div class="slide-body">'+originalPage+'<div class="slide-source">'+points+'</div>'+table+translation+'</div>';
  article.querySelector(".save-slide-btn").addEventListener("click",()=>toggleImportantSlide(lab.id,slide.page));
  return article;
 }
@@ -853,8 +899,14 @@ function renderReview(){
   panel.appendChild(box);
  });
 }
-document.getElementById("slideStack").addEventListener("click",function(e){const b=e.target.closest(".original-page-preview");if(!b)return;const t=b.closest(".lesson-slide")?.querySelector(".slide-page");const m=t&&t.textContent.match(/PAGE\s+(\d+)/i);if(m)openOriginalPage(m[1]);});
-document.getElementById("importantSlideStack").addEventListener("click",function(e){const b=e.target.closest(".original-page-preview");if(!b)return;const t=b.closest(".lesson-slide")?.querySelector(".slide-page");const m=t&&t.textContent.match(/PAGE\s+(\d+)/i);if(m)openOriginalPage(m[1]);});
+function handleOriginalPageClick(e){
+ const button=e.target.closest(".original-page-preview");
+ if(!button)return;
+ const page=button.dataset.page;
+ if(page)openOriginalPage(page);
+}
+document.getElementById("slideStack").addEventListener("click",handleOriginalPageClick);
+document.getElementById("importantSlideStack").addEventListener("click",handleOriginalPageClick);
 document.getElementById("closeOriginalPage").addEventListener("click",closeOriginalPage);
 document.getElementById("originalPageModal").addEventListener("click",function(e){if(e.target===this)closeOriginalPage();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!document.getElementById("originalPageModal").hidden)closeOriginalPage();});
@@ -866,7 +918,22 @@ document.getElementById("openImportantReader").addEventListener("click",openImpo
 document.getElementById("backFromImportant").addEventListener("click",()=>showScreen("labList"));
 document.getElementById("backToSection").addEventListener("click",()=>showScreen("course"));
 document.getElementById("backToLabs").addEventListener("click",()=>showScreen("labList"));
-document.getElementById("openLabExam").addEventListener("click",()=>{renderLabExam();document.getElementById("submitLabExam").disabled=false;document.getElementById("examResult").hidden=true;showScreen("exam")});
+document.getElementById("openLabExam").addEventListener("click",()=>{
+ const button=document.getElementById("openLabExam");
+ const originalLabel=button.innerHTML;
+ button.disabled=true;
+ button.textContent="Loading exam…";
+ loadScriptOnce("lab-exam.js").then(()=>{
+  renderLabExam();
+  document.getElementById("submitLabExam").disabled=false;
+  document.getElementById("examResult").hidden=true;
+  showScreen("exam");
+ }).catch(()=>{
+  button.innerHTML=originalLabel;
+  button.disabled=false;
+  button.title="The exam could not be loaded. Please try again.";
+ });
+});
 document.getElementById("backToExamLabs").addEventListener("click",()=>showScreen("labList"));
 document.getElementById("submitLabExam").addEventListener("click",submitLabExam);
 document.getElementById("resetLabExam").addEventListener("click",resetLabExam);
