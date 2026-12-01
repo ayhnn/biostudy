@@ -80,3 +80,9 @@ drop policy if exists "BioStudy attempts insert own" on public.exam_attempts;
 create policy "BioStudy attempts insert own"
   on public.exam_attempts for insert to authenticated
   with check (user_id = (select auth.uid()));
+
+-- Cover the ownership foreign keys used by admin management queries.
+create index if not exists course_resources_uploaded_by_idx
+  on public.course_resources (uploaded_by);
+create index if not exists question_bank_created_by_idx
+  on public.question_bank (created_by);
