@@ -68,9 +68,9 @@ async function loadLearningData(){
    client.from("exam_attempts").select("*").order("created_at",{ascending:false}).limit(30)
   ]);
   if(!p.error)progressRows=p.data||[];
-  else progressRows=getLocalProgress().filter(r=>!r.user_id||r.user_id===activeUser.id);
+  else progressRows=getLocalProgress().filter(r=>r.user_id===activeUser.id);
   if(!a.error)attemptRows=a.data||[];
-  else attemptRows=getLocalAttempts().filter(r=>!r.user_id||r.user_id===activeUser.id);
+  else attemptRows=getLocalAttempts().filter(r=>r.user_id===activeUser.id);
  }else{
   progressRows=getLocalProgress();
   attemptRows=getLocalAttempts();
