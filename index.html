@@ -308,16 +308,17 @@ body.dark :is(#readerScreen,#importantScreen) .slide-highlight{background:#332c1
 .lab-number span{font-size:10px;font-weight:850;letter-spacing:.45px}
 .lab-number strong{font-size:15px;font-weight:900}
 /* Original figures cropped from the supplied PDF */
-:is(#readerScreen,#importantScreen) .slide-figure{margin:18px 0 4px;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--surface-2)}
-:is(#readerScreen,#importantScreen) .slide-figure-art{width:100%;aspect-ratio:11/9;border-radius:11px;background-image:url("assets/lab-visual-atlas.webp");background-size:300% 300%;background-repeat:no-repeat;background-color:var(--surface);overflow:hidden}
-:is(#readerScreen,#importantScreen) .slide-figure figcaption{margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted)}
 /* Full original PDF slide pages */
 .original-page-card{margin:0 0 18px;padding:11px;border:1px solid var(--line);border-radius:19px;background:var(--surface-2)}
 .original-page-label{display:flex;justify-content:space-between;gap:8px;margin:0 2px 9px;font-size:10px;font-weight:850;letter-spacing:.7px;color:var(--muted)}
-.original-page-preview,.original-page-modal-art{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background-color:#fff;background-repeat:no-repeat;background-size:400% 600%;box-shadow:0 4px 15px rgba(20,50,35,.08)}
-.original-page-preview{cursor:zoom-in;padding:0}
+.original-page-preview{display:flex;width:100%;min-height:160px;aspect-ratio:16/7;border:1px dashed var(--green-4);border-radius:12px;padding:16px;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:linear-gradient(145deg,var(--surface),var(--surface-2));color:var(--green);box-shadow:0 4px 15px rgba(20,50,35,.035);cursor:zoom-in}
+.original-page-preview:hover{border-style:solid;background:var(--green-3)}
 .original-page-preview:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-.original-page-hint{margin:8px 2px 0;font-size:10px;color:var(--muted);line-height:1.45}
+.original-page-preview-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:var(--green-3);font-size:22px}
+.original-page-preview-title{font-size:13px;font-weight:850}
+.original-page-preview-meta{font-size:10px;color:var(--muted)}
+.original-page-modal-art{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background-color:#fff;background-repeat:no-repeat;background-size:400% 600%;box-shadow:0 4px 15px rgba(20,50,35,.08)}
+.original-page-modal-art.loading{display:grid;place-items:center;background-image:none!important;background-color:var(--surface-2);color:var(--ink);font-size:13px;font-weight:700;text-align:center;padding:20px}
 .original-page-modal[hidden]{display:none}
 .original-page-modal{position:fixed;inset:0;z-index:1000;background:rgba(4,15,10,.92);display:flex;align-items:center;justify-content:center;padding:58px 12px 18px}
 .original-page-modal-close{position:absolute;top:12px;right:14px;min-width:42px;height:42px;border:1px solid #ffffff55;border-radius:13px;background:#ffffff18;color:white;font-size:24px;line-height:1}
