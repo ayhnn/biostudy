@@ -391,7 +391,8 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
 @media(max-width:390px){.lab-exam-entry{align-items:flex-start;flex-direction:column}.lab-exam-open{width:100%}}
 
 </style>
-<link rel="stylesheet" href="workspace.css">\n</head>
+<link rel="stylesheet" href="workspace.css">
+</head>
 <body>
 <div class="app">
   <header class="topbar">
@@ -538,9 +539,7 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
       <div class="exam-actions"><button type="button" class="exam-submit" id="submitLabExam">Submit exam</button><button type="button" class="exam-reset" id="resetLabExam">Reset</button></div>
       <div id="examResult" class="exam-result" role="status" aria-live="polite" hidden></div>
     </section>
-  </main>
-</div>
-  <section class="screen workspace-screen" id="accountScreen">
+    <section class="screen workspace-screen" id="accountScreen">
     <div class="back-row"><button class="back-btn" id="accountBack" type="button">← Home</button><span class="crumb">/ ACCOUNT</span></div>
     <div class="workspace-heading"><h1>Your BioStudy account</h1><p>Sign in to keep your notes synchronized and use your personal study workspace.</p></div>
     <div class="workspace-message error" id="accountSetupWarning" hidden>Cloud accounts are not connected yet. The local notes feature is available. Complete the Supabase setup to enable registration and synchronization.</div>
@@ -614,7 +613,9 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
     <div class="workspace-card"><h2>Shared PDF resources</h2><p>Resources available for signed-in students.</p><div class="workspace-record-list" id="adminResourcesList"><div class="workspace-empty">Loading resources…</div></div></div>
     <div class="workspace-card"><h2>Managed question bank</h2><p>Edit or remove questions that have been added by an administrator.</p><div class="workspace-record-list" id="adminQuestionsList"><div class="workspace-empty">Loading questions…</div></div></div>
   </section>
-  \n<div class="original-page-modal" id="originalPageModal" hidden role="dialog" aria-modal="true" aria-label="Original PDF slide"><button class="original-page-modal-close" id="closeOriginalPage" type="button" aria-label="Close enlarged slide">×</button><div class="original-page-modal-inner"><div class="original-page-modal-title" id="originalPageModalTitle">ORIGINAL PDF PAGE</div><div class="original-page-modal-art" id="originalPageModalArt"></div></div></div>
+  </main>
+</div>
+<div class="original-page-modal" id="originalPageModal" hidden role="dialog" aria-modal="true" aria-label="Original PDF slide"><button class="original-page-modal-close" id="closeOriginalPage" type="button" aria-label="Close enlarged slide">×</button><div class="original-page-modal-inner"><div class="original-page-modal-title" id="originalPageModalTitle">ORIGINAL PDF PAGE</div><div class="original-page-modal-art" id="originalPageModalArt"></div></div></div>
 <script>
 const courses=[
  {id:1,name:"Principle of Bacteriology",tr:"Bakteriyoloji Prensipleri",icon:"🧫"},
