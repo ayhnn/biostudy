@@ -306,6 +306,20 @@ body.dark :is(#readerScreen,#importantScreen) .slide-highlight{background:#332c1
 :is(#readerScreen,#importantScreen) .slide-figure{margin:18px 0 4px;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--surface-2)}
 :is(#readerScreen,#importantScreen) .slide-figure-art{width:100%;aspect-ratio:11/9;border-radius:11px;background-image:url("assets/lab-visual-atlas.webp");background-size:300% 300%;background-repeat:no-repeat;background-color:var(--surface);overflow:hidden}
 :is(#readerScreen,#importantScreen) .slide-figure figcaption{margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted)}
+/* Full original PDF slide pages */
+.original-page-card{margin:0 0 18px;padding:11px;border:1px solid var(--line);border-radius:19px;background:var(--surface-2)}
+.original-page-label{display:flex;justify-content:space-between;gap:8px;margin:0 2px 9px;font-size:10px;font-weight:850;letter-spacing:.7px;color:var(--muted)}
+.original-page-preview,.original-page-modal-art{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background-color:#fff;background-image:url("assets/lab-pages-atlas.webp");background-repeat:no-repeat;background-size:800% 800%;box-shadow:0 4px 15px rgba(20,50,35,.08)}
+.original-page-preview{cursor:zoom-in;padding:0}
+.original-page-preview:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.original-page-hint{margin:8px 2px 0;font-size:10px;color:var(--muted);line-height:1.45}
+.original-page-modal[hidden]{display:none}
+.original-page-modal{position:fixed;inset:0;z-index:1000;background:rgba(4,15,10,.92);display:flex;align-items:center;justify-content:center;padding:58px 12px 18px}
+.original-page-modal-close{position:absolute;top:12px;right:14px;min-width:42px;height:42px;border:1px solid #ffffff55;border-radius:13px;background:#ffffff18;color:white;font-size:24px;line-height:1}
+.original-page-modal-inner{width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.original-page-modal-title{color:white;font-size:12px;font-weight:800;letter-spacing:.6px;text-align:center}
+.original-page-modal-art{max-height:calc(100vh - 110px);background-color:#fff}
+@media(max-width:480px){.original-page-card{padding:8px}.original-page-hint{font-size:9px}}
 /* Important slide collection */
 .important-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 17px;padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
 .important-entry h2{font-size:15px;line-height:1.25;margin:0;color:var(--ink)}
@@ -505,6 +519,7 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
     </section>
   </main>
 </div>
+<div class="original-page-modal" id="originalPageModal" hidden role="dialog" aria-modal="true" aria-label="Original PDF slide"><button class="original-page-modal-close" id="closeOriginalPage" type="button" aria-label="Close enlarged slide">×</button><div class="original-page-modal-inner"><div class="original-page-modal-title" id="originalPageModalTitle">ORIGINAL PDF PAGE</div><div class="original-page-modal-art" id="originalPageModalArt"></div></div></div>
 <script src="lab-data.js"></script>
 <script src="lab-exam.js"></script>
 <script>
@@ -635,6 +650,9 @@ const PDF_FIGURES={
  56:{cell:8,caption:"Mitigation and bioremediation illustration — source PDF page 56"}
 };
 const FIGURE_POSITIONS=["0% 0%","50% 0%","100% 0%","0% 50%","50% 50%","100% 50%","0% 100%","50% 100%","100% 100%"];
+function originalPagePosition(page){const n=Math.max(1,Math.min(59,Number(page)||1))-1;const col=n%8,row=Math.floor(n/8);return (col/7*100).toFixed(4)+'% '+(row/7*100).toFixed(4)+'%';}
+function openOriginalPage(page){const modal=document.getElementById("originalPageModal");document.getElementById("originalPageModalArt").style.backgroundPosition=originalPagePosition(page);document.getElementById("originalPageModalTitle").textContent="ORIGINAL PDF · PAGE "+page+" · TAP × TO CLOSE";modal.hidden=false;document.body.style.overflow="hidden";document.getElementById("closeOriginalPage").focus();}
+function closeOriginalPage(){document.getElementById("originalPageModal").hidden=true;document.body.style.overflow="";}
 function isImportantSlide(labId,page){
  return importantSlides.some(item=>item.labId===String(labId)&&String(item.page)===String(page));
 }
@@ -684,10 +702,11 @@ function buildLessonSlide(lab,slide,i,showLab){
  const visual=PDF_FIGURES[page];
  let figure="";
  if(visual)figure='<figure class="slide-figure"><div class="slide-figure-art" role="img" aria-label="'+escapeHtml(visual.caption)+'" style="background-position:'+FIGURE_POSITIONS[visual.cell]+'"></div><figcaption>'+escapeHtml(visual.caption)+'</figcaption></figure>';
+ const originalPage='<div class="original-page-card"><div class="original-page-label"><span>ORIGINAL SLIDE</span><span>PDF PAGE '+escapeHtml(page)+'</span></div><button type="button" class="original-page-preview" style="background-position:'+originalPagePosition(page)+'" aria-label="Enlarge original PDF page '+escapeHtml(page)+'"></button><p class="original-page-hint">Orijinal slayt · Büyütmek için görsele dokun</p></div>';
  const translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
  const saved=isImportantSlide(lab.id,slide.page);
  const pageLabel=showLab?'LAB '+lab.id+' · SOURCE PDF · PAGE '+slide.page:'SOURCE PDF · PAGE '+slide.page;
- article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">'+escapeHtml(pageLabel)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div><button type="button" class="save-slide-btn'+(saved?' saved':'')+'" data-lab-id="'+escapeHtml(lab.id)+'" data-slide-page="'+escapeHtml(slide.page)+'" aria-pressed="'+String(saved)+'">'+(saved?'★ Kaydedildi':'☆ Önemli')+'</button></header><div class="slide-body"><div class="slide-source">'+points+'</div>'+table+figure+translation+'</div>';
+ article.innerHTML='<header class="slide-head"><span class="slide-no">'+String(i+1).padStart(2,"0")+'</span><div class="slide-heading"><div class="slide-page">'+escapeHtml(pageLabel)+'</div><h2>'+escapeHtml(slide.title)+'</h2></div><button type="button" class="save-slide-btn'+(saved?' saved':'')+'" data-lab-id="'+escapeHtml(lab.id)+'" data-slide-page="'+escapeHtml(slide.page)+'" aria-pressed="'+String(saved)+'">'+(saved?'★ Kaydedildi':'☆ Önemli')+'</button></header><div class="slide-body">'+originalPage+'<div class="slide-source">'+points+'</div>'+table+figure+translation+'</div>';
  article.querySelector(".save-slide-btn").addEventListener("click",()=>toggleImportantSlide(lab.id,slide.page));
  return article;
 }
@@ -824,6 +843,11 @@ function renderReview(){
   panel.appendChild(box);
  });
 }
+document.getElementById("slideStack").addEventListener("click",function(e){const b=e.target.closest(".original-page-preview");if(!b)return;const t=b.closest(".lesson-slide")?.querySelector(".slide-page");const m=t&&t.textContent.match(/PAGE\s+(\d+)/i);if(m)openOriginalPage(m[1]);});
+document.getElementById("importantSlideStack").addEventListener("click",function(e){const b=e.target.closest(".original-page-preview");if(!b)return;const t=b.closest(".lesson-slide")?.querySelector(".slide-page");const m=t&&t.textContent.match(/PAGE\s+(\d+)/i);if(m)openOriginalPage(m[1]);});
+document.getElementById("closeOriginalPage").addEventListener("click",closeOriginalPage);
+document.getElementById("originalPageModal").addEventListener("click",function(e){if(e.target===this)closeOriginalPage();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!document.getElementById("originalPageModal").hidden)closeOriginalPage();});
 document.getElementById("backToTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 document.getElementById("studyModeBtn").addEventListener("click",()=>{document.getElementById("studyModeBtn").classList.add("active");document.getElementById("reviewModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="block";document.getElementById("reviewPanel").style.display="none";});
 document.getElementById("reviewModeBtn").addEventListener("click",()=>{document.getElementById("reviewModeBtn").classList.add("active");document.getElementById("studyModeBtn").classList.remove("active");document.getElementById("studyPanel").style.display="none";document.getElementById("reviewPanel").style.display="block";renderReview();});
