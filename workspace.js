@@ -338,7 +338,8 @@ function init(){
   $("notesShortcut").addEventListener("click",async()=>{show("notes");clearNoteForm();await loadNotes();});
   $("accountShortcut").addEventListener("click",()=>{show("account");setAccountState();});
   $("adminShortcut").addEventListener("click",async()=>{if(!adminGuard())return;show("admin");await Promise.all([loadResources(),loadQuestions()]);});
-  $("notesFromHome").addEventListener("click",async()=>{show("notes");clearNoteForm();await loadNotes();});
+  const notesFromHome=$("notesFromHome");
+  if(notesFromHome)notesFromHome.addEventListener("click",async()=>{show("notes");clearNoteForm();await loadNotes();});
   $("notesBack").addEventListener("click",()=>show("home"));
   $("accountBack").addEventListener("click",()=>show("home"));
   $("adminBack").addEventListener("click",()=>show("home"));
