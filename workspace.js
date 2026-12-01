@@ -172,20 +172,26 @@ async function handleAuth(event){
   if(!client){message("accountMessage","Cloud accounts are not connected yet. Add the Supabase project URL and publishable key in supabase-config.js, then deploy again.","error");return;}
   const email=$("accountEmail").value.trim(),password=$("accountPassword").value;
   $("accountSubmit").disabled=true;
-  let result;
-  if(authMode==="register"){
-    result=await client.auth.signUp({email,password,options:{data:{display_name:$("registerName").value.trim()}}});
-  }else{
-    result=await client.auth.signInWithPassword({email,password});
-  }
-  $("accountSubmit").disabled=false;
-  if(result.error){message("accountMessage",result.error.message,"error");return;}
-  if(authMode==="register"&&!result.data.session){
-    message("accountMessage","Account created. Check your email for the confirmation link, then return here and sign in.","success");
-  }else{
-    user=result.data.user||result.data.session?.user||null;
-    message("accountMessage","Sign-in successful. Your account and notes are being loaded.","success");
-    // onAuthStateChange performs the single profile/notes refresh to avoid duplicate local-note migration.
+  try{
+    let result;
+    if(authMode==="register"){
+      result=await client.auth.signUp({email,password,options:{data:{display_name:$("registerName").value.trim()}}});
+    }else{
+      result=await client.auth.signInWithPassword({email,password});
+    }
+    if(result.error){message("accountMessage",result.error.message,"error");return;}
+    if(authMode==="register"&&!result.data.session){
+      message("accountMessage","Account created. Check your email for the confirmation link, then return here and sign in.","success");
+    }else{
+      user=result.data.user||result.data.session?.user||null;
+      message("accountMessage","Sign-in successful. Your account and notes are being loaded.","success");
+      // The auth-state listener refreshes the profile and notes once per actual session change.
+    }
+  }catch(err){
+    console.error("BioStudy authentication:",err);
+    message("accountMessage","Could not contact the account service. Check your connection and try again. "+(err?.message||""),"error");
+  }finally{
+    $("accountSubmit").disabled=false;
   }
 }
 async function afterAuth(){
@@ -350,14 +356,21 @@ function init(){
     if(el.id==="courseScreen"&&el.classList.contains("active"))renderCourseResources();
   }).observe(el,{attributes:true,attributeFilter:["class"]}));
   if(client){
+    let authStateInitialized=false;
+    let lastHandledUserId=null;
     client.auth.onAuthStateChange((_event,session)=>{
-      user=session?.user||null;
-      Promise.resolve().then(async()=>{await afterAuth();});
+      const nextUser=session?.user||null;
+      const nextUserId=nextUser?.id||null;
+      if(authStateInitialized&&nextUserId===lastHandledUserId)return;
+      authStateInitialized=true;
+      lastHandledUserId=nextUserId;
+      user=nextUser;
+      Promise.resolve().then(()=>afterAuth()).catch(err=>{
+        console.error("BioStudy auth refresh:",err);
+        setAccountState();
+        message("accountMessage","Account session loaded, but workspace data could not be refreshed: "+(err?.message||"Unknown error"),"error");
+      });
     });
-    client.auth.getSession().then(async({data})=>{
-      user=data.session?.user||null;
-      await afterAuth();
-    }).catch(err=>message("accountMessage","Could not read account session: "+err.message,"error"));
   }else{
     user=null;profile=null;setAccountState();loadNotes();
   }
