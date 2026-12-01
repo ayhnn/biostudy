@@ -448,7 +448,6 @@ function initScreenObservers(){
  if(form)new MutationObserver(()=>{if($("examScreen")?.classList.contains("active")){buildExamNavigation();updateExamProgress();}}).observe(form,{childList:true,subtree:true});
 }
 function init(){
- const link=document.createElement("link");link.rel="stylesheet";link.href="study-tools.css";document.head.appendChild(link);
  injectDashboard();injectPdfModal();injectLessonProgress();injectExamTools();injectPracticePanel();attachNativeExamHandlers();initScreenObservers();
  if(client){
   client.auth.getSession().then(({data})=>{
