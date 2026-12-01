@@ -399,7 +399,16 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.8-2.5-7-6.2-7-10.5C5 6.8 7.7 4 12 3c4.3 1 7 3.8 7 7.5 0 4.3-2.2 8-7 10.5Z"/><path d="M12 21v-9m0 3c-2.2-2.1-4-3-6-3m6 0c1.8-2.2 3.5-3.2 6-3.5"/></svg></span>
       <span><span class="brand-name">BioStudy</span><span class="brand-sub">University of Zakho · Biology</span></span>
     </button>
-    <div class="top-actions">
+    <div class="top-actions">\n      <button class="workspace-shortcut" id="notesShortcut" type="button" aria-label="Personal notes" title="Personal notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v14H5z"/><path d="M9 3v6h7V3M8 14h8M8 18h6"/></svg><span>Notes</span>
+      </button>
+      <button class="workspace-shortcut" id="accountShortcut" type="button" aria-label="Sign in" title="Sign in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.2 3.4-6.5 8-6.5s7.5 2.3 8 6.5"/></svg><span id="accountLabel">Sign in</span>
+      </button>
+      <button class="workspace-shortcut" id="adminShortcut" type="button" title="Admin workspace" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span>
+      </button>
+      
       <button class="icon-btn" id="themeToggle" aria-label="Switch to dark mode" title="Change appearance">
         <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/></svg>
       </button>
@@ -531,7 +540,81 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
     </section>
   </main>
 </div>
-<div class="original-page-modal" id="originalPageModal" hidden role="dialog" aria-modal="true" aria-label="Original PDF slide"><button class="original-page-modal-close" id="closeOriginalPage" type="button" aria-label="Close enlarged slide">×</button><div class="original-page-modal-inner"><div class="original-page-modal-title" id="originalPageModalTitle">ORIGINAL PDF PAGE</div><div class="original-page-modal-art" id="originalPageModalArt"></div></div></div>
+  <section class="screen workspace-screen" id="accountScreen">
+    <div class="back-row"><button class="back-btn" id="accountBack" type="button">← Home</button><span class="crumb">/ ACCOUNT</span></div>
+    <div class="workspace-heading"><h1>Your BioStudy account</h1><p>Sign in to keep your notes synchronized and use your personal study workspace.</p></div>
+    <div class="workspace-message error" id="accountSetupWarning" hidden>Cloud accounts are not connected yet. The local notes feature is available. Complete the Supabase setup to enable registration and synchronization.</div>
+    <div class="workspace-card" id="accountProfile" hidden>
+      <div class="workspace-profile"><div class="workspace-avatar" id="profileInitial">B</div><div style="min-width:0;flex:1"><strong id="profileName">BioStudy student</strong><small id="profileEmail"></small></div><span class="workspace-badge" id="profileRole">student</span></div>
+      <hr class="workspace-divider">
+      <p>Your account is active. Personal notes created while signed in are saved to your account.</p>
+      <button class="workspace-secondary" id="signOutButton" type="button">Sign out</button>
+    </div>
+    <div class="workspace-card" id="accountFormCard">
+      <h2>Welcome to BioStudy</h2><p id="accountIntro">Sign in to sync your notes and access your study workspace.</p>
+      <div class="workspace-tabs"><button class="workspace-tab active" id="loginTab" type="button">Sign in</button><button class="workspace-tab" id="registerTab" type="button">Create account</button></div>
+      <div class="workspace-message" id="accountMessage" role="status" aria-live="polite" hidden></div>
+      <form class="workspace-form" id="accountForm">
+        <div class="workspace-field" id="displayNameField" hidden><label for="registerName">YOUR NAME</label><input id="registerName" type="text" maxlength="80" autocomplete="name" placeholder="Your name"></div>
+        <div class="workspace-field"><label for="accountEmail">EMAIL</label><input id="accountEmail" type="email" required autocomplete="email" placeholder="student@example.com"></div>
+        <div class="workspace-field"><label for="accountPassword">PASSWORD</label><input id="accountPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div>
+        <button class="workspace-primary" id="accountSubmit" type="submit">Sign in</button>
+        <p class="workspace-hint">New accounts are created with student access. Administrator access is granted separately by the project owner.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="screen workspace-screen" id="notesScreen">
+    <div class="back-row"><button class="back-btn" id="notesBack" type="button">← Home</button><span class="crumb">/ MY NOTES</span></div>
+    <div class="workspace-heading"><h1>Personal study notes</h1><p>Create, edit and organize your own notes by Biology course.</p></div>
+    <div class="workspace-message" id="notesMessage" role="status" aria-live="polite" hidden></div>
+    <div class="workspace-card">
+      <h2 id="noteFormHeading">Create a note</h2><p>Notes are private to your account when you are signed in.</p>
+      <form class="workspace-form" id="noteForm">
+        <div class="workspace-field"><label for="noteTitle">NOTE TITLE</label><input id="noteTitle" type="text" maxlength="120" required placeholder="e.g. Cell membrane transport"></div>
+        <div class="workspace-field"><label for="noteCourse">COURSE</label><select id="noteCourse"></select></div>
+        <div class="workspace-field"><label for="noteBody">YOUR NOTE</label><textarea id="noteBody" required maxlength="20000" placeholder="Write your lecture notes, definitions, examples or exam reminders..."></textarea></div>
+        <div class="workspace-actions"><button class="workspace-primary" id="saveNoteButton" type="submit">Save note</button><button class="workspace-secondary" id="cancelNoteEdit" type="button" hidden>Cancel editing</button></div>
+      </form>
+    </div>
+    <div class="section-row"><div><h2 class="section-title">Saved notes</h2><div class="section-note">Your personal study notebook</div></div><span class="count-label" id="noteCount">0 NOTES</span></div>
+    <div class="workspace-field workspace-search"><label for="notesSearch">SEARCH YOUR NOTES</label><input id="notesSearch" type="search" placeholder="Search note title, text or course..."></div>
+    <div class="workspace-note-list" id="notesList"></div>
+  </section>
+
+  <section class="screen workspace-screen" id="adminScreen">
+    <div class="back-row"><button class="back-btn" id="adminBack" type="button">← Home</button><span class="crumb">/ ADMIN</span></div>
+    <div class="workspace-heading"><h1>Admin workspace</h1><p>Manage shared learning resources and the question bank. Only administrator accounts can make changes.</p></div>
+    <div class="workspace-message" id="adminMessage" role="status" aria-live="polite" hidden></div>
+    <div class="workspace-grid">
+      <div class="workspace-card">
+        <h2>Upload a course PDF</h2><p>Add a PDF resource to one of the six courses. PDF files are stored in a private bucket.</p>
+        <form class="workspace-form" id="resourceForm">
+          <div class="workspace-field"><label for="resourceCourse">COURSE</label><select id="resourceCourse" required></select></div>
+          <div class="workspace-field"><label for="resourceTitle">RESOURCE TITLE</label><input id="resourceTitle" maxlength="120" required placeholder="e.g. Lecture 4 — Cell division"></div>
+          <div class="workspace-field"><label for="resourceDescription">DESCRIPTION (OPTIONAL)</label><input id="resourceDescription" maxlength="250" placeholder="Brief description"></div>
+          <div class="workspace-field"><label for="resourceFile">PDF FILE · MAX 20 MB</label><input id="resourceFile" type="file" accept="application/pdf,.pdf" required></div>
+          <button class="workspace-primary" id="uploadResourceButton" type="submit">Upload PDF</button>
+        </form>
+      </div>
+      <div class="workspace-card">
+        <h2>Add to question bank</h2><p>Create and maintain shared questions separately from the existing 40-question lab exam.</p>
+        <form class="workspace-form" id="questionForm">
+          <div class="workspace-field"><label for="questionCourse">COURSE</label><select id="questionCourse" required></select></div>
+          <div class="workspace-field"><label for="questionType">QUESTION TYPE</label><select id="questionType"><option>Multiple choice</option><option>True / False</option><option>Fill in the blank</option><option>Enumerate</option><option>Difference</option><option>Short answer</option></select></div>
+          <div class="workspace-field"><label for="questionText">QUESTION</label><textarea id="questionText" required maxlength="4000" placeholder="Write the question..."></textarea></div>
+          <div class="workspace-field"><label for="questionAnswer">MODEL ANSWER / EXPLANATION</label><textarea id="questionAnswer" required maxlength="6000" placeholder="Write the correct answer or explanation..."></textarea></div>
+          <div class="workspace-field"><label for="questionChoices">CHOICES (OPTIONAL JSON ARRAY)</label><textarea id="questionChoices" placeholder='["Option A","Option B","Option C","Option D"]'></textarea></div>
+          <div class="workspace-field"><label for="questionCorrect">CORRECT ANSWER (OPTIONAL)</label><input id="questionCorrect" maxlength="500" placeholder="e.g. Option B"></div>
+          <div class="workspace-actions"><button class="workspace-primary" id="saveQuestionButton" type="submit">Add question</button><button class="workspace-secondary" id="cancelQuestionEdit" type="button" hidden>Cancel editing</button></div>
+        </form>
+        <div class="workspace-message" id="questionMessage" role="status" aria-live="polite" hidden></div>
+      </div>
+    </div>
+    <div class="workspace-card"><h2>Shared PDF resources</h2><p>Resources available for signed-in students.</p><div class="workspace-record-list" id="adminResourcesList"><div class="workspace-empty">Loading resources…</div></div></div>
+    <div class="workspace-card"><h2>Managed question bank</h2><p>Edit or remove questions that have been added by an administrator.</p><div class="workspace-record-list" id="adminQuestionsList"><div class="workspace-empty">Loading questions…</div></div></div>
+  </section>
+  \n<div class="original-page-modal" id="originalPageModal" hidden role="dialog" aria-modal="true" aria-label="Original PDF slide"><button class="original-page-modal-close" id="closeOriginalPage" type="button" aria-label="Close enlarged slide">×</button><div class="original-page-modal-inner"><div class="original-page-modal-title" id="originalPageModalTitle">ORIGINAL PDF PAGE</div><div class="original-page-modal-art" id="originalPageModalArt"></div></div></div>
 <script>
 const courses=[
  {id:1,name:"Principle of Bacteriology",tr:"Bakteriyoloji Prensipleri",icon:"🧫"},
@@ -960,5 +1043,8 @@ applyTheme(savedTheme||(window.matchMedia&&window.matchMedia("(prefers-color-sch
 themeButton.addEventListener("click",function(){applyTheme(document.body.classList.contains("dark")?"light":"dark")});
 renderCourses("");
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="workspace.js"></script>
 </body>
 </html>
