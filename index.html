@@ -309,7 +309,7 @@ body.dark :is(#readerScreen,#importantScreen) .slide-highlight{background:#332c1
 /* Full original PDF slide pages */
 .original-page-card{margin:0 0 18px;padding:11px;border:1px solid var(--line);border-radius:19px;background:var(--surface-2)}
 .original-page-label{display:flex;justify-content:space-between;gap:8px;margin:0 2px 9px;font-size:10px;font-weight:850;letter-spacing:.7px;color:var(--muted)}
-.original-page-preview,.original-page-modal-art{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background-color:#fff;background-image:url("assets/lab-pages-atlas.webp");background-repeat:no-repeat;background-size:800% 800%;box-shadow:0 4px 15px rgba(20,50,35,.08)}
+.original-page-preview,.original-page-modal-art{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background-color:#fff;background-repeat:no-repeat;background-size:400% 600%;box-shadow:0 4px 15px rgba(20,50,35,.08)}
 .original-page-preview{cursor:zoom-in;padding:0}
 .original-page-preview:focus-visible{outline:3px solid var(--green);outline-offset:3px}
 .original-page-hint{margin:8px 2px 0;font-size:10px;color:var(--muted);line-height:1.45}
@@ -650,8 +650,9 @@ const PDF_FIGURES={
  56:{cell:8,caption:"Mitigation and bioremediation illustration — source PDF page 56"}
 };
 const FIGURE_POSITIONS=["0% 0%","50% 0%","100% 0%","0% 50%","50% 50%","100% 50%","0% 100%","50% 100%","100% 100%"];
-function originalPagePosition(page){const n=Math.max(1,Math.min(59,Number(page)||1))-1;const col=n%8,row=Math.floor(n/8);return (col/7*100).toFixed(4)+'% '+(row/7*100).toFixed(4)+'%';}
-function openOriginalPage(page){const modal=document.getElementById("originalPageModal");document.getElementById("originalPageModalArt").style.backgroundPosition=originalPagePosition(page);document.getElementById("originalPageModalTitle").textContent="ORIGINAL PDF · PAGE "+page+" · TAP × TO CLOSE";modal.hidden=false;document.body.style.overflow="hidden";document.getElementById("closeOriginalPage").focus();}
+function originalPageAtlas(page){const n=Math.max(1,Math.min(59,Number(page)||1))-1;return "assets/lab-pages-atlas-"+(Math.floor(n/24)+1)+".webp";}
+function originalPagePosition(page){const n=(Math.max(1,Math.min(59,Number(page)||1))-1)%24;const col=n%4,row=Math.floor(n/4);return (col/3*100).toFixed(4)+'% '+(row/5*100).toFixed(4)+'%';}
+function openOriginalPage(page){const modal=document.getElementById("originalPageModal");document.getElementById("originalPageModalArt").style.backgroundImage='url("'+originalPageAtlas(page)+'")';document.getElementById("originalPageModalArt").style.backgroundPosition=originalPagePosition(page);document.getElementById("originalPageModalTitle").textContent="ORIGINAL PDF · PAGE "+page+" · TAP × TO CLOSE";modal.hidden=false;document.body.style.overflow="hidden";document.getElementById("closeOriginalPage").focus();}
 function closeOriginalPage(){document.getElementById("originalPageModal").hidden=true;document.body.style.overflow="";}
 function isImportantSlide(labId,page){
  return importantSlides.some(item=>item.labId===String(labId)&&String(item.page)===String(page));
@@ -702,7 +703,7 @@ function buildLessonSlide(lab,slide,i,showLab){
  const visual=PDF_FIGURES[page];
  let figure="";
  if(visual)figure='<figure class="slide-figure"><div class="slide-figure-art" role="img" aria-label="'+escapeHtml(visual.caption)+'" style="background-position:'+FIGURE_POSITIONS[visual.cell]+'"></div><figcaption>'+escapeHtml(visual.caption)+'</figcaption></figure>';
- const originalPage='<div class="original-page-card"><div class="original-page-label"><span>ORIGINAL SLIDE</span><span>PDF PAGE '+escapeHtml(page)+'</span></div><button type="button" class="original-page-preview" style="background-position:'+originalPagePosition(page)+'" aria-label="Enlarge original PDF page '+escapeHtml(page)+'"></button><p class="original-page-hint">Orijinal slayt · Büyütmek için görsele dokun</p></div>';
+ const originalPage='<div class="original-page-card"><div class="original-page-label"><span>ORIGINAL SLIDE</span><span>PDF PAGE '+escapeHtml(page)+'</span></div><button type="button" class="original-page-preview" style="background-image:url(\''+originalPageAtlas(page)+'\');background-position:'+originalPagePosition(page)+'" aria-label="Enlarge original PDF page '+escapeHtml(page)+'"></button><p class="original-page-hint">Orijinal slayt · Büyütmek için görsele dokun</p></div>';
  const translation='<details class="slide-translation"><summary>Türkçe çeviri ve ayrıntılı açıklama</summary><div class="slide-translation-content"><h3>TÜRKÇE ÇEVİRİ</h3><p>'+escapeHtml(slide.translation||"Bu slayt için Türkçe çeviri bulunmuyor.")+'</p>'+(slide.explanation?'<h3>AYRINTILI AÇIKLAMA</h3><p>'+escapeHtml(slide.explanation)+'</p>':"")+'</div></details>';
  const saved=isImportantSlide(lab.id,slide.page);
  const pageLabel=showLab?'LAB '+lab.id+' · SOURCE PDF · PAGE '+slide.page:'SOURCE PDF · PAGE '+slide.page;
