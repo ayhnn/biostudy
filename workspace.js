@@ -335,11 +335,12 @@ async function renderCourseResources(){
   const target=panel.querySelector(".workspace-record-list");
   if(error){target.textContent="Resources could not be loaded.";return;}
   if(!data||!data.length){target.innerHTML='<div class="workspace-empty">No additional PDF resources for this course.</div>';return;}
-  target.innerHTML=data.map(r=>'<article class="workspace-record"><strong>'+escapeHTML(r.title)+'</strong><small>'+escapeHTML(r.description||"PDF material")+'</small><button class="workspace-mini" data-course-resource="'+escapeHTML(r.id)+'" type="button">Open PDF ↗</button></article>').join("");
+  target.innerHTML=data.map(r=>'<article class="workspace-record"><strong>'+escapeHTML(r.title)+'</strong><small>'+escapeHTML(r.section||"General")+' · '+escapeHTML(r.description||"PDF material")+'</small><button class="workspace-mini" data-course-resource="'+escapeHTML(r.id)+'" type="button">Read PDF ↗</button></article>').join("");
   target.querySelectorAll("[data-course-resource]").forEach(btn=>btn.addEventListener("click",async()=>{
     const r=data.find(x=>x.id===btn.dataset.courseResource);if(!r)return;
+    if(window.BioStudyTools?.openPdfResource){await window.BioStudyTools.openPdfResource(r);return;}
     const popup=window.open("about:blank","_blank");
-    const {data:signed,error:signError}=await client.storage.from("course-resources").createSignedUrl(r.file_path,300);
+    const {data:signed,error:signError}=await client.storage.from("course-resources").createSignedUrl(r.file_path,3600);
     if(signError){if(popup)popup.close();alert("Could not open PDF: "+signError.message);return;}
     if(popup)popup.location.href=signed.signedUrl;
     else window.location.href=signed.signedUrl;
