@@ -16,11 +16,11 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:34px;transition:background .25s,color .25s}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(34px + env(safe-area-inset-bottom));transition:background .25s,color .25s}
 button,input{font:inherit}
 button{cursor:pointer}
 .app{max-width:1040px;margin:0 auto;padding:0 17px}
-.topbar{height:74px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar{position:sticky;top:0;z-index:80;height:74px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:0;text-align:left;color:inherit}
 .brand-mark{width:42px;height:42px;border-radius:15px;background:var(--green);display:grid;place-items:center;color:white;box-shadow:0 6px 14px rgba(23,107,75,.2)}
 .brand-mark svg{width:23px;height:23px}
@@ -100,7 +100,12 @@ button{cursor:pointer}
 .empty-note{display:inline-flex;align-items:center;gap:6px;margin-top:17px;color:var(--green);background:var(--green-3);border-radius:30px;padding:8px 12px;font-size:10px;font-weight:800}
 .helper-card{margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--surface-2);font-size:12px;line-height:1.6;color:var(--muted)}
 .helper-card strong{color:var(--ink)}
-.footer-note{text-align:center;color:var(--muted);font-size:10px;padding:24px 0 18px}
+.library-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 4px}
+.library-stat{min-width:0;min-height:66px;padding:11px 12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:0 5px 16px rgba(24,67,47,.035);display:flex;flex-direction:column;justify-content:center;gap:3px}
+.library-stat strong{font-size:21px;line-height:1;font-weight:900;letter-spacing:-.6px;color:var(--green);font-variant-numeric:tabular-nums}
+.library-stat span{font-size:8px;line-height:1.3;letter-spacing:.75px;font-weight:850;color:var(--muted)}
+.loading-state{padding:23px 15px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:13px;background:var(--surface)}
+.footer-note{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;padding:24px 0 18px}
 .no-results{grid-column:1/-1;padding:28px 15px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:18px;font-size:13px}
 button:focus-visible{outline:3px solid rgba(46,145,91,.32);outline-offset:3px}
 body.dark{
@@ -412,6 +417,12 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
         </div>
       </div>
 
+      <div class="library-stats" aria-label="Study library overview">
+        <div class="library-stat"><strong>06</strong><span>LAB LESSONS</span></div>
+        <div class="library-stat"><strong>59</strong><span>PDF SOURCE PAGES</span></div>
+        <div class="library-stat"><strong>40</strong><span>EXAM QUESTIONS</span></div>
+      </div>
+
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input class="search" id="courseSearch" type="search" placeholder="Search your courses..." autocomplete="off" aria-label="Search courses">
@@ -510,7 +521,7 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
       <div class="back-row"><button class="back-btn" id="backToExamLabs">← All Ecology Labs</button><span class="crumb">/ EXAM</span></div>
       <div class="section-banner exam-banner"><div><div class="mini-label">ECOLOGY & ENVIRONMENT</div><h1>Comprehensive Lab Exam</h1><p>Review all six laboratory lessons</p></div><div class="banner-icon">📝</div></div>
       <div class="exam-overview">
-        <div><strong>30</strong><span>Questions</span></div><div><strong>5</strong><span>Question types</span></div><div><strong>6</strong><span>Laboratories</span></div>
+        <div><strong>40</strong><span>Questions</span></div><div><strong>5</strong><span>Question types</span></div><div><strong>6</strong><span>Laboratories</span></div>
       </div>
       <p class="exam-instructions">Answer every question, then submit to check your objective score. Written answers include a model answer for self-checking.</p>
       <form id="labExamForm" novalidate></form>
@@ -520,8 +531,6 @@ body.dark .exam-feedback.incorrect{background:#422a28;color:#ffc2b9}
   </main>
 </div>
 <div class="original-page-modal" id="originalPageModal" hidden role="dialog" aria-modal="true" aria-label="Original PDF slide"><button class="original-page-modal-close" id="closeOriginalPage" type="button" aria-label="Close enlarged slide">×</button><div class="original-page-modal-inner"><div class="original-page-modal-title" id="originalPageModalTitle">ORIGINAL PDF PAGE</div><div class="original-page-modal-art" id="originalPageModalArt"></div></div></div>
-<script src="lab-data.js"></script>
-<script src="lab-exam.js"></script>
 <script>
 const courses=[
  {id:1,name:"Principle of Bacteriology",tr:"Bakteriyoloji Prensipleri",icon:"🧫"},
