@@ -194,8 +194,13 @@ async function renderSectionResources(){
  let panel=$("studySectionResources");
  if(!panel){
   panel=document.createElement("section");panel.id="studySectionResources";panel.className="study-section-resources";
-  ctx.container.appendChild(panel);
  }
+ const anchor=ctx.container.id==="sectionScreen"?ctx.container.querySelector(".lesson-head"):ctx.container.querySelector(".lab-list");
+ if(anchor&&panel.previousElementSibling!==anchor)anchor.insertAdjacentElement("afterend",panel);
+ const empty=ctx.container.querySelector(".empty-state");
+ const helper=ctx.container.id==="sectionScreen"?ctx.container.querySelector(".helper-card"):null;
+ if(empty)empty.hidden=false;
+ if(helper)helper.hidden=false;
  panel.innerHTML='<h2>Course materials</h2><p>Course PDFs are organized by Theory and Lab. Open a PDF in the built-in reader and mark it complete when reviewed.</p><div class="study-resource-list"><div class="study-resource-empty">Loading course materials…</div></div>';
  if(!client||!activeUser){panel.querySelector(".study-resource-list").innerHTML='<div class="study-resource-empty">Sign in to access private course PDFs and synchronize your study progress.</div>';return;}
  const {data,error}=await client.from("course_resources").select("*").eq("course_id",ctx.course_id).in("section",[ctx.section,"General"]).order("created_at",{ascending:false});
@@ -204,6 +209,8 @@ async function renderSectionResources(){
  const rows=data||[];
  const count=$("lessonCount");if(count&&ctx.container.id==="sectionScreen")count.textContent=rows.length+" PDF materials";
  if(!rows.length){list.innerHTML='<div class="study-resource-empty">No PDFs have been added to this '+esc(ctx.section)+' section yet. Your administrator can upload them from the Admin workspace.</div>';return;}
+ if(empty)empty.hidden=true;
+ if(helper)helper.hidden=true;
  list.innerHTML="";
  rows.forEach(r=>list.appendChild(resourceCard(r)));
 }
