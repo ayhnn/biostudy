@@ -6,7 +6,8 @@ This update keeps the existing static BioStudy site and adds an optional Supabas
 1. Create a project in Supabase.
 2. Open **SQL Editor**.
 3. Run the complete contents of `supabase-schema.sql` from this repository.
-4. In **Project Settings → API Keys**, copy the Project URL and the publishable key (or legacy anon key).
+4. Run `SUPABASE-STUDY-FEATURES.sql` to add learning progress, exam history and Theory/Lab resource organization.
+5. In **Project Settings → API Keys**, copy the Project URL and the publishable key (or legacy anon key).
 
 ## 2. Add the public browser configuration
 Edit `supabase-config.js`:
@@ -27,8 +28,11 @@ New registrations are always created with the `student` role. Do not add admin r
 - Email/password registration and login.
 - Private notes for each signed-in student, with local-only notes available before backend setup.
 - A migration path that copies existing local notes to the signed-in account after the first successful sign-in.
-- Admin-only upload and deletion of PDF resources (maximum 20 MB each).
-- Admin-only creation, editing and deletion of a shared question bank.
+- Admin-only upload, metadata editing and deletion of PDF resources (maximum 20 MB each), organized as General, Theory or Lab.
+- A built-in responsive PDF reader with open-in-new-tab and download options for private resources.
+- Personal lesson/material progress, completion status and course-level progress analytics.
+- A 45-minute exam timer, answered-question tracker, navigation panel and private exam-attempt history.
+- Admin-only creation, editing and deletion of a shared question bank, plus student practice sets with automatic grading for objective questions.
 - Students can view and download course PDFs through short-lived signed URLs.
 
 ## 5. Important limits
@@ -42,5 +46,9 @@ New registrations are always created with the `student` role. Do not add admin r
 - Save a note, sign out, sign in, and verify it is still present.
 - Create a second student and confirm the first student's notes are not visible.
 - Promote the owner account to `admin` using the SQL statement above.
-- Upload a PDF and test a student download.
+- Upload PDFs separately to Theory and Lab, then verify each one appears in the correct section.
+- Open a PDF in the built-in reader, use the new-tab fallback if needed, and mark it reviewed.
+- Read an Ecology lab lesson and verify that progress is recorded.
+- Submit the existing comprehensive exam and confirm the attempt appears in the dashboard.
+- Add a few question-bank items as admin, then build and submit a student practice set.
 - Confirm a student cannot see or open the Admin screen.
