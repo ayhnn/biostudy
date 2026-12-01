@@ -184,8 +184,8 @@ async function handleAuth(event){
     message("accountMessage","Account created. Check your email for the confirmation link, then return here and sign in.","success");
   }else{
     user=result.data.user||result.data.session?.user||null;
-    await afterAuth();
-    message("accountMessage","You are signed in. Your notes are now linked to this account.","success");
+    message("accountMessage","Sign-in successful. Your account and notes are being loaded.","success");
+    // onAuthStateChange performs the single profile/notes refresh to avoid duplicate local-note migration.
   }
 }
 async function afterAuth(){
@@ -237,9 +237,11 @@ async function uploadResource(event){
 }
 async function openResource(id){
   const resource=adminResources.find(r=>r.id===id);if(!resource)return;
+  const popup=window.open("about:blank","_blank");
   const {data,error}=await client.storage.from("course-resources").createSignedUrl(resource.file_path,300);
-  if(error){message("adminMessage","Could not create a download link: "+error.message,"error");return;}
-  window.open(data.signedUrl,"_blank","noopener");
+  if(error){if(popup)popup.close();message("adminMessage","Could not create a download link: "+error.message,"error");return;}
+  if(popup)popup.location.href=data.signedUrl;
+  else window.location.href=data.signedUrl;
 }
 async function deleteResource(id){
   if(!adminGuard()||!confirm("Delete this PDF resource?"))return;
@@ -311,9 +313,11 @@ async function renderCourseResources(){
   target.innerHTML=data.map(r=>'<article class="workspace-record"><strong>'+escapeHTML(r.title)+'</strong><small>'+escapeHTML(r.description||"PDF material")+'</small><button class="workspace-mini" data-course-resource="'+escapeHTML(r.id)+'" type="button">Open PDF ↗</button></article>').join("");
   target.querySelectorAll("[data-course-resource]").forEach(btn=>btn.addEventListener("click",async()=>{
     const r=data.find(x=>x.id===btn.dataset.courseResource);if(!r)return;
+    const popup=window.open("about:blank","_blank");
     const {data:signed,error:signError}=await client.storage.from("course-resources").createSignedUrl(r.file_path,300);
-    if(signError){alert("Could not open PDF: "+signError.message);return;}
-    window.open(signed.signedUrl,"_blank","noopener");
+    if(signError){if(popup)popup.close();alert("Could not open PDF: "+signError.message);return;}
+    if(popup)popup.location.href=signed.signedUrl;
+    else window.location.href=signed.signedUrl;
   }));
 }
 
